@@ -18,6 +18,17 @@ export default defineConfig({
       '@': path.resolve(__dirname, '.'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Firebase apart, zodat de app-code klein blijft en los gecachet wordt
+        manualChunks(id) {
+          if (id.includes('/@firebase/firestore') || id.includes('/@firebase/webchannel-wrapper')) return 'firestore';
+          if (id.includes('/firebase/') || id.includes('/@firebase/')) return 'firebase';
+        },
+      },
+    },
+  },
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',

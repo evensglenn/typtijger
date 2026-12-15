@@ -2,34 +2,45 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { emptyProgress } from '../src/progress';
 
 const onEmulator = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
+const valid = () => ({ ...emptyProgress(), bijgewerkt: serverTimestamp() });
 
 describe.skipIf(!onEmulator)('Firestore-regels', () => {
   let env: RulesTestEnvironment;
 
   beforeAll(async () => {
     env = await initializeTestEnvironment({
-      projectId: 'demo-typtijger',
+      projectId: process.env.RULES_TEST_PROJECT ?? 'demo-typtijger',
       firestore: { rules: readFileSync('firestore.rules', 'utf8') },
     });
   });
   beforeEach(() => env.clearFirestore());
   afterAll(() => env.cleanup());
 
-  it('een kind leest en schrijft zijn eigen gegevens', async () => {
+  it('een kind leest, schrijft en wist zijn eigen voortgang', async () => {
     const db = env.authenticatedContext('jan').firestore();
-    await assertSucceeds(setDoc(doc(db, 'users/jan'), { teller: 1 }));
+    await assertSucceeds(setDoc(doc(db, 'users/jan'), valid()));
     await assertSucceeds(getDoc(doc(db, 'users/jan')));
-    await assertSucceeds(setDoc(doc(db, 'users/jan/rondes/r1'), { sterren: 3 }));
+    await assertSucceeds(deleteDoc(doc(db, 'users/jan')));
   });
 
-  it('een broer kan de gegevens van de ander niet lezen of wijzigen', async () => {
+  it('een broer kan de gegevens van de ander niet lezen, wijzigen of wissen', async () => {
+    await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'users/jan'), emptyProgress()));
     const pol = env.authenticatedContext('pol').firestore();
     await assertFails(getDoc(doc(pol, 'users/jan')));
-    await assertFails(setDoc(doc(pol, 'users/jan'), { teller: 99 }));
-    await assertFails(getDoc(doc(pol, 'users/jan/rondes/r1')));
+    await assertFails(setDoc(doc(pol, 'users/jan'), valid()));
+    await assertFails(deleteDoc(doc(pol, 'users/jan')));
+  });
+
+  it('weigert onbekende velden, te veel rondes en subcollecties', async () => {
+    const db = env.authenticatedContext('jan').firestore();
+    await assertFails(setDoc(doc(db, 'users/jan'), { ...valid(), extra: 'x' }));
+    await assertFails(setDoc(doc(db, 'users/jan'), { ...valid(), recentRounds: Array(21).fill({}) }));
+    await assertFails(setDoc(doc(db, 'users/jan'), { ...valid(), settings: { roundLength: 'kort', sound: true, x: 1 } }));
+    await assertFails(setDoc(doc(db, 'users/jan/rondes/r1'), { a: 1 }));
   });
 
   it('zonder login mag niets', async () => {

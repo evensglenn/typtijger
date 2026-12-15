@@ -12,8 +12,8 @@ import {
 import {
   clearIndexedDbPersistence,
   connectFirestoreEmulator,
+  deleteDoc,
   doc,
-  increment,
   initializeFirestore,
   onSnapshot,
   persistentLocalCache,
@@ -24,6 +24,8 @@ import {
   type Firestore,
 } from 'firebase/firestore';
 import { activeConfig, USE_EMULATORS } from './firebase-config';
+import { normalizeProgress } from './progress';
+import type { Progress } from './types';
 
 export interface ProfileSession {
   app: FirebaseApp;
@@ -82,24 +84,27 @@ export async function closeSession(appName: string, { signOutUser }: { signOutUs
   await deleteApp(session.app).catch(() => {});
 }
 
-// Mijlpaal 1: één teller per kind, om de synchronisatie tussen toestellen te testen
+// Voortgang van één kind: het document users/{uid}
 
-export interface CounterState {
-  value: number;
-  /** Nog niet naar de server verstuurd (bv. offline) */
-  pending: boolean;
-}
-
-export function subscribeCounter(session: ProfileSession, uid: string, onChange: (state: CounterState) => void, onError: (error: Error) => void) {
+export function subscribeProgress(
+  session: ProfileSession,
+  uid: string,
+  onChange: (progress: Progress, pending: boolean) => void,
+  onError: (error: Error) => void,
+) {
   return onSnapshot(
     doc(session.db, 'users', uid),
     { includeMetadataChanges: true },
-    snapshot => onChange({ value: snapshot.data()?.teller ?? 0, pending: snapshot.metadata.hasPendingWrites }),
+    snapshot => onChange(normalizeProgress(snapshot.data() as Partial<Progress> | undefined), snapshot.metadata.hasPendingWrites),
     onError,
   );
 }
 
-export function incrementCounter(session: ProfileSession, uid: string) {
-  // Niet afwachten: offline wordt dit pas verstuurd als er weer verbinding is
-  return setDoc(doc(session.db, 'users', uid), { teller: increment(1), bijgewerkt: serverTimestamp() }, { merge: true });
+/** Niet afwachten: offline wordt dit pas verstuurd als er weer verbinding is */
+export function saveProgress(session: ProfileSession, uid: string, progress: Progress) {
+  return setDoc(doc(session.db, 'users', uid), { ...progress, bijgewerkt: serverTimestamp() });
+}
+
+export function deleteProgress(session: ProfileSession, uid: string) {
+  return deleteDoc(doc(session.db, 'users', uid));
 }

@@ -13,18 +13,18 @@ export interface Lesson {
 }
 
 export const LESSONS: Lesson[] = [
-  { id: 1, title: 'f en j', newKeys: ['f', 'j'], kind: 'letters', tip: 'Voel de streepjes op f en j: daar rusten je wijsvingers altijd. De spatie druk je met je duim.' },
+  { id: 1, title: 'f en j', newKeys: ['f', 'j'], kind: 'letters', tip: 'Je wijsvingers rusten altijd op f en j. De spatie druk je met je duim.' },
   { id: 2, title: 'd en k', newKeys: ['d', 'k'], kind: 'letters', tip: 'Je middelvingers liggen naast je wijsvingers, op d en k.' },
-  { id: 3, title: 's en l', newKeys: ['s', 'l'], kind: 'letters', tip: 'Je ringvingers rusten op s en l.' },
-  { id: 4, title: 'q en m', newKeys: ['q', 'm'], kind: 'letters', tip: 'Je pinken liggen op q en m. Nu staan al je vingers op de thuisrij!' },
-  { id: 5, title: 'g en h', newKeys: ['g', 'h'], kind: 'letters', tip: 'Schuif je wijsvinger even opzij naar g of h, en daarna meteen terug naar f of j.' },
-  { id: 6, title: 'e en i', newKeys: ['e', 'i'], kind: 'letters', tip: 'Je middelvingers gaan een rij omhoog. Nu kun je al echte woorden typen!' },
-  { id: 7, title: 'r en u', newKeys: ['r', 'u'], kind: 'letters', tip: 'Je wijsvingers gaan schuin omhoog naar r en u.' },
-  { id: 8, title: 'a en o', newKeys: ['a', 'o'], kind: 'letters', tip: 'De a typ je met je linkerpink, de o met je rechterringvinger.' },
-  { id: 9, title: 't en n', newKeys: ['t', 'n'], kind: 'letters', tip: 'De t ligt boven g, de n ligt onder h. Allebei voor je wijsvingers.' },
-  { id: 10, title: 'z en p', newKeys: ['z', 'p'], kind: 'letters', tip: 'De z is voor je linkerringvinger, de p voor je rechterpink.' },
-  { id: 11, title: 'v en b', newKeys: ['v', 'b'], kind: 'letters', tip: 'Je linkerwijsvinger gaat naar beneden voor v en b.' },
-  { id: 12, title: 'c en w', newKeys: ['c', 'w'], kind: 'letters', tip: 'De c typ je met je linkermiddelvinger, de w met je linkerpink.' },
+  { id: 3, title: 'e en i', newKeys: ['e', 'i'], kind: 'letters', tip: 'Je middelvingers gaan een rij omhoog naar e en i. Nu kun je al echte woorden typen!' },
+  { id: 4, title: 's en l', newKeys: ['s', 'l'], kind: 'letters', tip: 'Je ringvingers rusten op s en l.' },
+  { id: 5, title: 'r en u', newKeys: ['r', 'u'], kind: 'letters', tip: 'Je wijsvingers gaan schuin omhoog naar r en u.' },
+  { id: 6, title: 'a en o', newKeys: ['a', 'o'], kind: 'letters', tip: 'De a typ je met je linkerpink, de o met je rechterringvinger.' },
+  { id: 7, title: 't en n', newKeys: ['t', 'n'], kind: 'letters', tip: 'De t ligt boven de g, de n onder de h. Allebei voor je wijsvingers.' },
+  { id: 8, title: 'g en h', newKeys: ['g', 'h'], kind: 'letters', tip: 'Schuif je wijsvinger even opzij naar g of h, en daarna meteen terug naar f of j.' },
+  { id: 9, title: 'm en p', newKeys: ['m', 'p'], kind: 'letters', tip: 'Je rechterpink rust op de m en gaat omhoog naar de p.' },
+  { id: 10, title: 'z en v', newKeys: ['z', 'v'], kind: 'letters', tip: 'De z is voor je linkerringvinger, de v voor je linkerwijsvinger.' },
+  { id: 11, title: 'b en c', newKeys: ['b', 'c'], kind: 'letters', tip: 'De b typ je met je linkerwijsvinger, de c met je linkermiddelvinger.' },
+  { id: 12, title: 'w en q', newKeys: ['w', 'q'], kind: 'letters', tip: 'Allebei voor je linkerpink: de q op de thuisrij, de w eronder.' },
   { id: 13, title: 'x en y', newKeys: ['x', 'y'], kind: 'letters', tip: 'Nu ken je alle letters! De x is voor je linkerringvinger, de y voor je rechterwijsvinger.' },
   { id: 14, title: 'Hoofdletters', newKeys: ['Shift'], kind: 'capitals', tip: 'Houd Shift ingedrukt met de pink van de andere hand. Letter links? Dan rechter-Shift.' },
   { id: 15, title: 'Komma en punt', newKeys: [',', '.'], kind: 'punctuation', tip: 'De komma typ je met je rechterwijsvinger. Voor de punt houd je Shift in en druk je ; met je middelvinger.' },
@@ -32,9 +32,9 @@ export const LESSONS: Lesson[] = [
 ];
 
 export const ROUND_LENGTHS: Record<RoundLength, { label: string; chars: number }> = {
-  kort: { label: 'Kort', chars: 60 },
-  normaal: { label: 'Normaal', chars: 120 },
-  lang: { label: 'Lang', chars: 200 },
+  kort: { label: 'Kort', chars: 40 },
+  normaal: { label: 'Normaal', chars: 80 },
+  lang: { label: 'Lang', chars: 150 },
 };
 
 export const getLesson = (id: number) => LESSONS.find(lesson => lesson.id === id) ?? LESSONS[0];
@@ -44,7 +44,7 @@ export function lettersUpTo(lessonId: number): string[] {
   return LESSONS.filter(lesson => lesson.id <= lessonId && lesson.kind === 'letters').flatMap(lesson => lesson.newKeys);
 }
 
-const pick = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
+const pick = <T>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
 
 /** Letterreeksjes zoals "fjf jjd" voor lessen waarin nog weinig woorden mogelijk zijn */
 function drillChunk(known: string[], focus: string[]): string {
@@ -68,7 +68,9 @@ function pickNext(pool: string[], previous: string | undefined): string {
   return word;
 }
 
-const capitalize = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+/** Eerste letter als hoofdletter; "ij" wordt in het Nederlands samen "IJ" (IJs, IJzer) */
+export const capitalize = (word: string) =>
+  word.startsWith('ij') ? 'IJ' + word.slice(2) : word.charAt(0).toUpperCase() + word.slice(1);
 
 /** Maak een nieuwe oefentekst voor deze les van ongeveer `targetChars` tekens */
 export function generateText(lessonId: number, targetChars: number): string {

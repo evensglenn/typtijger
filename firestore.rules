@@ -1,11 +1,26 @@
 rules_version = '2';
 
 // Elk kind logt in met zijn eigen Google-account en ziet enkel zijn eigen gegevens:
-// alles onder users/{uid} (het document zelf en alles eronder).
+// het document users/{uid}. Schrijven mag enkel met de velden die de app gebruikt,
+// zodat niemand er iets anders (of veel te veel) in kan stoppen.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidProgress(request.resource.data);
+    }
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isValidProgress(data) {
+      return data.keys().hasOnly(['lessons', 'settings', 'missedKeys', 'recentRounds', 'bijgewerkt'])
+        && data.lessons is map && data.lessons.size() <= 16
+        && data.settings is map && data.settings.keys().hasOnly(['roundLength', 'sound'])
+        && data.missedKeys is map && data.missedKeys.size() <= 100
+        && data.recentRounds is list && data.recentRounds.size() <= 20
+        && data.bijgewerkt == request.time;
     }
   }
 }

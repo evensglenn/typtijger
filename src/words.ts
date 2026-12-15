@@ -2,28 +2,28 @@
 // Enkel letters a-z (geen accenten), zodat ze op elk toetsenbord vlot te typen zijn.
 export const WORDS = `
 de het een en is in ik je hij zij wij we ze dat die dit met mee of op om af al als aan
-dag dak dal dam das deeg deel dek dik dief dier dijk dik ding dis doe doek doel dok dol
-dom dood door dorp dos dag deur duif duim duin duur dus
+dag dak dal dam das deeg deel dek dik dief dier dijk dik ding doe doek doel dok dol
+dom door dorp dos dag deur duif duim duin duur dus
 fee feest fiets fijn file film fles flik fluit foto fris fruit
-gaan gas gat geel geld gek gel geur geit gids gif gil glas glad goed gom goud graf gras
+gaan gas gat geel geld gek gel geur geit gids gif gil glas glad goed gom goud gras
 groen groot gum
-haai haak haal haar hal hals ham hand hard hart haas hek held heel hel helm hem hen heus
+haai haak haal haar hal hals ham hand hard hart haas hek held heel helm hem hen heus
 hier hij hik hok hol hond hoed hoek hof hok hol hoog hoop hoor huid huis hut
 ijs ijzig ik
 ja jas jaar jij jou jong juf jurk
 kaas kaal kam kar kast kat kei kers kerk kies kik kip klas klei klok knie koe koek kok
 kom kool kop kort kous kraan kreeft kus
-laat lam lamp land lang las leeg leef leeuw les lid lied lief lijm lijn lijst lip lis
+laat lam lamp land lang las leeg leef leeuw les lid lied lief lijm lijn lijst lip
 lol los luid lucht lui
-maan maal maf mag mals man mand mas mat mee meel meer mees meid mes mier mij mijl mik
+maan maal maf mag mals man mand mat mee meel meer mees meid mes mier mij mijl mik
 mis mol mond mooi mos muis muur mug
 naam nat neef nek nest net neus niet nieuw noot nu
 oor oog ook oom oud ouder over
 pad pak pan papa pen peer pet piet pil pit plas pluk pop post pot pret prik pup
 raam radio rat red regen reis rek riem rijk rijst ring rits roos rood rok rol rook rug rups
-sap sim sik sla slak slee slim slof sloot slurf smid snel sok sol soep spel spin spits
+sap sla slak slee slim slof sloot slurf smid snel sok soep spel spin spits
 stad stal ster stil stok stoel storm straat sus
-taal tak tal tas teen tegel tent ter thee tijd tijger tik toe tol top toren tram trein
+taal tak tas teen tegel tent thee tijd tijger tik toe tol top toren tram trein
 trui tuin tulp
 uil uit ui
 vaak vaas vader veer veel vel ver verf vet vier vis vlag vlek vlieg vlot voet vogel vol
