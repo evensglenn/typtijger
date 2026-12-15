@@ -5,7 +5,7 @@ import { ArrowRight, List, RotateCcw, Trophy, Unlock } from 'lucide-react';
 import { Stars } from '../components/Stars';
 import { Tiger } from '../components/Tiger';
 import { keyName } from '../keyboard';
-import { getLesson, LESSONS } from '../lessons';
+import { getLesson, lessonLabel } from '../lessons';
 import { TIGER_STAGES } from '../progress';
 import { sounds } from '../sound';
 import type { RoundResult } from '../types';
@@ -29,7 +29,7 @@ export function Results({
   result: RoundResult;
   showTiger: boolean;
   sound: boolean;
-  /** Is de volgende les open? */
+  /** Is er een volgende les, en is die open? */
   canContinue: boolean;
   onRetry: () => void;
   onNext: () => void;
@@ -39,7 +39,6 @@ export function Results({
   const stageUp = showTiger && result.stageAfter > result.stageBefore;
   const seconds = Math.round(result.stats.ms / 1000);
   const missed = Object.entries(result.stats.missed).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const hasNext = lesson.id < LESSONS.length;
 
   useEffect(() => {
     if (result.stars === 3 || stageUp) {
@@ -61,7 +60,7 @@ export function Results({
   return (
     <section className="glass rounded-3xl p-6 sm:p-8 space-y-6 text-center">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-stone-400">Les {lesson.id}: {lesson.title}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-stone-400">{lesson.kind === 'review' ? lesson.title : `${lessonLabel(lesson.id)}: ${lesson.title}`}</p>
         <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mt-3 flex justify-center">
           <Stars count={result.stars} className="w-14 h-14" />
         </motion.div>
@@ -82,7 +81,7 @@ export function Results({
 
       {result.unlockedLessonId !== null && (
         <p className="flex items-center justify-center gap-2 font-bold text-emerald-600 dark:text-emerald-400">
-          <Unlock className="w-5 h-5" /> Les {result.unlockedLessonId} is open: {getLesson(result.unlockedLessonId).title}
+          <Unlock className="w-5 h-5" /> {getLesson(result.unlockedLessonId).kind === 'review' ? `${getLesson(result.unlockedLessonId).title} is open` : `${lessonLabel(result.unlockedLessonId)} is open: ${getLesson(result.unlockedLessonId).title}`}
         </p>
       )}
 
@@ -111,7 +110,7 @@ export function Results({
         <button onClick={onRetry} className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold">
           <RotateCcw className="w-5 h-5" /> Nog eens <span className="text-xs opacity-70">(Enter)</span>
         </button>
-        {hasNext && canContinue && (
+        {canContinue && (
           <button onClick={onNext} className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-stone-800 hover:bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white font-bold">
             Volgende les <ArrowRight className="w-5 h-5" />
           </button>

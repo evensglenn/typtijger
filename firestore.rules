@@ -15,11 +15,12 @@ service cloud.firestore {
     }
 
     function isValidProgress(data) {
-      return data.keys().hasOnly(['lessons', 'settings', 'missedKeys', 'recentRounds', 'bijgewerkt'])
-        && data.lessons is map && data.lessons.size() <= 16
+      return data.keys().hasOnly(['lessons', 'settings', 'missedKeys', 'recentRounds', 'bestStage', 'bijgewerkt'])
+        && data.lessons is map && data.lessons.size() <= 30
         && data.settings is map && data.settings.keys().hasOnly(['roundLength', 'sound'])
         && data.missedKeys is map && data.missedKeys.size() <= 100
         && data.recentRounds is list && data.recentRounds.size() <= 20
+        && (!('bestStage' in data) || (data.bestStage is int && data.bestStage >= 0 && data.bestStage <= 9))
         && data.bijgewerkt == request.time;
     }
   }

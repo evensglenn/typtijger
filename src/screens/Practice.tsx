@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { AlertTriangle, Keyboard as KeyboardIcon, X } from 'lucide-react';
 import { Keyboard } from '../components/Keyboard';
 import { FINGER_COLORS, FINGER_NAMES, keyName, looksLikeQwerty, strokeFor } from '../keyboard';
-import { getLesson } from '../lessons';
+import { getLesson, lessonLabel } from '../lessons';
 import { sounds } from '../sound';
 import { isDone, liveAccuracy, roundStats, startTyping, typeKey, type TypingState } from '../typing';
 import type { RoundStats } from '../types';
@@ -121,7 +121,7 @@ export function Practice({
     <div ref={containerRef} tabIndex={-1} className="outline-none space-y-5">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-stone-400">Les {lesson.id}</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-stone-400">{lessonLabel(lesson.id)}</p>
           <h2 className="font-display text-2xl font-bold">{lesson.title}</h2>
         </div>
         <div className="flex items-center gap-4">

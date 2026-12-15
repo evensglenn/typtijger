@@ -23,6 +23,7 @@ describe.skipIf(!onEmulator)('Firestore-regels', () => {
   it('een kind leest, schrijft en wist zijn eigen voortgang', async () => {
     const db = env.authenticatedContext('jan').firestore();
     await assertSucceeds(setDoc(doc(db, 'users/jan'), valid()));
+    await assertSucceeds(setDoc(doc(db, 'users/jan'), { ...valid(), bestStage: 6 }));
     await assertSucceeds(getDoc(doc(db, 'users/jan')));
     await assertSucceeds(deleteDoc(doc(db, 'users/jan')));
   });
@@ -40,6 +41,7 @@ describe.skipIf(!onEmulator)('Firestore-regels', () => {
     await assertFails(setDoc(doc(db, 'users/jan'), { ...valid(), extra: 'x' }));
     await assertFails(setDoc(doc(db, 'users/jan'), { ...valid(), recentRounds: Array(21).fill({}) }));
     await assertFails(setDoc(doc(db, 'users/jan'), { ...valid(), settings: { roundLength: 'kort', sound: true, x: 1 } }));
+    await assertFails(setDoc(doc(db, 'users/jan'), { ...valid(), bestStage: 12 }));
     await assertFails(setDoc(doc(db, 'users/jan/rondes/r1'), { a: 1 }));
   });
 

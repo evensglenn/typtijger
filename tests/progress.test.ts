@@ -1,25 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import {
-  accuracyOf, applyRound, charFromKey, charKey, emptyProgress, isUnlocked, normalizeProgress,
-  recommendedLesson, starsFor, tigerStage, wpmOf, MAX_RECENT_ROUNDS,
+  accuracyOf, applyRound, charFromKey, charKey, emptyProgress, isPassed, isUnlocked, lessonProgress, normalizeProgress,
+  recommendedLesson, shownStage, starsFor, tigerStage, weakKeys, wpmOf, MAX_RECENT_ROUNDS,
 } from '../src/progress';
-import type { Progress, RoundStats } from '../src/types';
+import type { LessonProgress, Progress, RoundStats } from '../src/types';
 
 const round = (lessonId: number, chars: number, errors: number, ms = 60000): RoundStats =>
   ({ lessonId, chars, errors, ms, missed: errors ? { f: errors } : {} });
 
-const withLesson = (id: number, stars: number, roundsWithStar = 0): Progress => ({
+const lesson = (partial: Partial<LessonProgress>): LessonProgress =>
+  ({ stars: 0, bestWpm: 0, bestAccuracy: 0, rounds: 0, roundsWithStar: 0, roundsWithTwoStars: 0, ...partial });
+
+const withLessons = (lessons: Record<string, Partial<LessonProgress>>): Progress => ({
   ...emptyProgress(),
-  lessons: { [String(id)]: { stars, bestWpm: 0, bestAccuracy: 0, rounds: roundsWithStar, roundsWithStar } },
+  lessons: Object.fromEntries(Object.entries(lessons).map(([id, l]) => [id, lesson(l)])),
 });
 
 describe('sterren en snelheid', () => {
   it('geeft sterren enkel op nauwkeurigheid', () => {
-    expect(starsFor(84.9)).toBe(0);
-    expect(starsFor(85)).toBe(1);
-    expect(starsFor(92)).toBe(2);
-    expect(starsFor(96.9)).toBe(2);
-    expect(starsFor(97)).toBe(3);
+    expect([84.9, 85, 92, 96.9, 97].map(starsFor)).toEqual([0, 1, 2, 2, 3]);
   });
 
   it('rondt nauwkeurigheid naar beneden af', () => {
@@ -41,27 +40,67 @@ describe('lessen vrijspelen', () => {
     expect(isUnlocked(emptyProgress(), 2)).toBe(false);
   });
 
-  it('opent de volgende les met twee sterren', () => {
-    expect(isUnlocked(withLesson(1, 1), 2)).toBe(false);
-    expect(isUnlocked(withLesson(1, 2), 2)).toBe(true);
+  it('vraagt 2 rondes met twee sterren', () => {
+    expect(isUnlocked(withLessons({ '1': { stars: 3, roundsWithTwoStars: 1, roundsWithStar: 1 } }), 2)).toBe(false);
+    expect(isUnlocked(withLessons({ '1': { stars: 2, roundsWithTwoStars: 2, roundsWithStar: 2 } }), 2)).toBe(true);
   });
 
-  it('opent de volgende les ook na 3 rondes met minstens één ster', () => {
-    expect(isUnlocked(withLesson(1, 1, 2), 2)).toBe(false);
-    expect(isUnlocked(withLesson(1, 1, 3), 2)).toBe(true);
+  it('of 4 rondes met minstens één ster', () => {
+    expect(isUnlocked(withLessons({ '1': { stars: 1, roundsWithStar: 3 } }), 2)).toBe(false);
+    expect(isUnlocked(withLessons({ '1': { stars: 1, roundsWithStar: 4 } }), 2)).toBe(true);
   });
 
-  it('meldt een nieuw vrijgespeelde les één keer', () => {
+  it('les 4 gaat pas open na Herhaling 1', () => {
+    const passed = { stars: 3, roundsWithTwoStars: 2, roundsWithStar: 2 };
+    const p = withLessons({ '1': passed, '2': passed, '3': passed });
+    expect(isUnlocked(p, 101)).toBe(true);
+    expect(isUnlocked(p, 4)).toBe(false);
+    expect(recommendedLesson(p)).toBe(101);
+  });
+
+  it('meldt een nieuw vrijgespeelde les één keer, na de tweede goede ronde', () => {
     const first = applyRound(emptyProgress(), round(1, 100, 5), 1);
     expect(first.result.stars).toBe(2);
-    expect(first.result.unlockedLessonId).toBe(2);
-    const again = applyRound(first.progress, round(1, 100, 0), 2);
-    expect(again.result.unlockedLessonId).toBeNull();
+    expect(first.result.unlockedLessonId).toBeNull();
+    const second = applyRound(first.progress, round(1, 100, 0), 2);
+    expect(second.result.unlockedLessonId).toBe(2);
+    expect(applyRound(second.progress, round(1, 100, 0), 3).result.unlockedLessonId).toBeNull();
   });
 
-  it('raadt de eerste open les met minder dan twee sterren aan', () => {
+  it('opent na les 3 de eerste herhaling', () => {
+    const p = withLessons({ '1': { roundsWithTwoStars: 2 }, '2': { roundsWithTwoStars: 2 }, '3': { roundsWithTwoStars: 1, stars: 2 } });
+    expect(applyRound(p, round(3, 100, 0), 1).result.unlockedLessonId).toBe(101);
+  });
+
+  it('raadt de eerste open les aan die nog niet gehaald is', () => {
     expect(recommendedLesson(emptyProgress())).toBe(1);
-    expect(recommendedLesson(withLesson(1, 3))).toBe(2);
+    expect(recommendedLesson(withLessons({ '1': { roundsWithTwoStars: 2 } }))).toBe(2);
+  });
+});
+
+describe('voortgang van vóór v1.2.0', () => {
+  it('wie toen al ⭐⭐ had, heeft die les gehaald', () => {
+    const old = { ...emptyProgress(), lessons: { '1': { stars: 2, bestWpm: 0, bestAccuracy: 0, rounds: 1, roundsWithStar: 1 } } } as unknown as Progress;
+    expect(lessonProgress(old, 1).roundsWithTwoStars).toBe(2);
+    expect(isPassed(old, 1)).toBe(true);
+  });
+
+  it('wie ver zat, moet eerst Herhaling 1 doen', () => {
+    const lessons = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(id => [String(id), { stars: 3, bestWpm: 0, bestAccuracy: 0, rounds: 1, roundsWithStar: 1 }]));
+    const old = normalizeProgress({ lessons } as never);
+    expect(isUnlocked(old, 3)).toBe(true);
+    expect(isUnlocked(old, 101)).toBe(true);
+    expect(isUnlocked(old, 4)).toBe(false);
+    expect(recommendedLesson(old)).toBe(101);
+  });
+
+  it('de tijger krimpt niet door de nieuwe drempels', () => {
+    // 27 sterren was in v1.1 een sterke tijger (fase 6); met de nieuwe drempels zou dat fase 5 zijn
+    const lessons = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map(id => [String(id), { stars: 3, bestWpm: 0, bestAccuracy: 0, rounds: 1, roundsWithStar: 1 }]));
+    const old = normalizeProgress({ lessons } as never);
+    expect(tigerStage(27)).toBe(5);
+    expect(old.bestStage).toBe(6);
+    expect(shownStage(old)).toBe(6);
   });
 });
 
@@ -69,7 +108,7 @@ describe('ronde verwerken', () => {
   it('houdt de beste resultaten bij en telt rondes', () => {
     let p = applyRound(emptyProgress(), round(1, 100, 0, 60000), 1).progress;
     p = applyRound(p, round(1, 100, 20, 30000), 2).progress;
-    expect(p.lessons['1']).toEqual({ stars: 3, bestWpm: 40, bestAccuracy: 100, rounds: 2, roundsWithStar: 1 });
+    expect(p.lessons['1']).toEqual(lesson({ stars: 3, bestWpm: 40, bestAccuracy: 100, rounds: 2, roundsWithStar: 1, roundsWithTwoStars: 1 }));
   });
 
   it('een eerste ronde is geen record, een snellere tweede wel', () => {
@@ -90,21 +129,27 @@ describe('ronde verwerken', () => {
     expect(charKey('.')).toBe('46');
     expect(charFromKey('46')).toBe('.');
   });
+
+  it('kent de toetsen die het vaakst mislopen', () => {
+    const p = { ...emptyProgress(), missedKeys: { [charKey('u')]: 9, [charKey('r')]: 4, [charKey('a')]: 1 } };
+    expect(weakKeys(p)).toEqual(['u', 'r']);
+  });
 });
 
 describe('tijger', () => {
-  it('groeit in 10 fases op het totaal aantal sterren', () => {
-    expect([0, 1, 2, 5, 9, 14, 20, 27, 34, 41, 42, 47, 48].map(tigerStage)).toEqual([0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 8, 9]);
+  it('groeit in 10 fases op het totaal aantal sterren (max 63)', () => {
+    expect([0, 2, 3, 7, 12, 18, 26, 35, 45, 54, 55, 62, 63].map(tigerStage)).toEqual([0, 0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 8, 9]);
   });
 
-  it('de kroon (42) en de gouden legende (48) vragen ook de laatste drie lessen', () => {
-    expect(tigerStage(13 * 3)).toBe(7);
+  it('de kroon vraagt meer dan alle letterlessen en hun herhalingen', () => {
+    expect(tigerStage(17 * 3)).toBe(7);
   });
 
-  it('meldt een nieuwe fase na een ronde', () => {
-    const p: Progress = { ...emptyProgress(), lessons: { '1': { stars: 3, bestWpm: 0, bestAccuracy: 0, rounds: 1, roundsWithStar: 1 }, '2': { stars: 1, bestWpm: 0, bestAccuracy: 0, rounds: 1, roundsWithStar: 1 } } };
-    const { result } = applyRound(p, round(3, 100, 0), 1);
+  it('meldt een nieuwe fase na een ronde en onthoudt ze', () => {
+    const p = withLessons({ '1': { stars: 3 }, '2': { stars: 3 } });
+    const { progress, result } = applyRound(p, round(3, 100, 0), 1);
     expect([result.stageBefore, result.stageAfter]).toEqual([1, 2]);
+    expect(progress.bestStage).toBe(2);
   });
 });
 

@@ -1,10 +1,10 @@
 import { motion } from 'motion/react';
-import { ArrowLeftRight, CloudOff, Lock, Play, RotateCcw, Trash2, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeftRight, CloudOff, Lock, Play, Repeat, RotateCcw, Trash2, Volume2, VolumeX } from 'lucide-react';
 import { PlayerAvatar, StripedCircle } from '../components/StripedCircle';
 import { Stars } from '../components/Stars';
 import { Tiger } from '../components/Tiger';
-import { LESSONS, ROUND_LENGTHS } from '../lessons';
-import { isUnlocked, lessonProgress, recommendedLesson, TIGER_STAGES, tigerStage, totalStars } from '../progress';
+import { LESSONS, lessonLabel, ROUND_LENGTHS } from '../lessons';
+import { isUnlocked, lessonProgress, recommendedLesson, shownStage, TIGER_STAGES, totalStars } from '../progress';
 import type { Progress, RoundLength } from '../types';
 import { UserRound } from 'lucide-react';
 
@@ -36,7 +36,7 @@ export function Home({
 }) {
   const isGuest = player.kind === 'guest';
   const stars = totalStars(progress);
-  const stage = tigerStage(stars);
+  const stage = shownStage(progress);
   const nextStage = TIGER_STAGES[stage + 1];
   const recommended = isGuest ? 1 : recommendedLesson(progress);
   const unlocked = (id: number) => isGuest || isUnlocked(progress, id);
@@ -68,11 +68,11 @@ export function Home({
                   <div className="h-2.5 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden max-w-sm mx-auto sm:mx-0">
                     <div
                       className="h-full bg-amber-400"
-                      style={{ width: `${((stars - TIGER_STAGES[stage].minStars) / (nextStage.minStars - TIGER_STAGES[stage].minStars)) * 100}%` }}
+                      style={{ width: `${Math.min(100, Math.max(0, ((stars - TIGER_STAGES[stage].minStars) / (nextStage.minStars - TIGER_STAGES[stage].minStars)) * 100))}%` }}
                     />
                   </div>
                   <p className="text-xs text-stone-500 dark:text-stone-400">
-                    Nog {nextStage.minStars - stars} ⭐ tot {nextStage.name.toLowerCase()}
+                    Nog {Math.max(1, nextStage.minStars - stars)} ⭐ tot {nextStage.name.toLowerCase()}
                   </p>
                 </div>
               )}
@@ -89,7 +89,7 @@ export function Home({
           onClick={() => onStart(recommended)}
           className="inline-flex items-center gap-2 px-6 py-4 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-display text-lg font-bold shadow-lg shadow-orange-500/30"
         >
-          <Play className="w-5 h-5 fill-current" /> Les {recommended}
+          <Play className="w-5 h-5 fill-current" /> {lessonLabel(recommended)}
         </motion.button>
       </section>
 
@@ -100,6 +100,7 @@ export function Home({
             const open = unlocked(lesson.id);
             const lp = lessonProgress(progress, lesson.id);
             const isRecommended = lesson.id === recommended;
+            const review = lesson.kind === 'review';
             return (
               <motion.button
                 key={lesson.id}
@@ -108,12 +109,14 @@ export function Home({
                 onClick={() => onStart(lesson.id)}
                 className={`
                   relative text-left rounded-2xl p-3 transition-colors
-                  ${open ? 'bg-white hover:bg-orange-50 dark:bg-stone-900 dark:hover:bg-stone-800 shadow-sm' : 'bg-stone-100 dark:bg-stone-900/40 opacity-60 cursor-not-allowed'}
+                  ${!open ? 'bg-stone-100 dark:bg-stone-900/40 opacity-60 cursor-not-allowed' : review ? 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30 dark:hover:bg-amber-950/50 shadow-sm' : 'bg-white hover:bg-orange-50 dark:bg-stone-900 dark:hover:bg-stone-800 shadow-sm'}
                   ${isRecommended ? 'ring-2 ring-orange-500' : ''}
                 `}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-stone-400">Les {lesson.id}</span>
+                  <span className="text-xs font-bold text-stone-400 inline-flex items-center gap-1">
+                    {review ? <><Repeat className="w-3 h-3" /> Herhaling</> : lessonLabel(lesson.id)}
+                  </span>
                   {open ? <Stars count={lp.stars} className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5 text-stone-400" />}
                 </div>
                 <p className="font-display font-bold mt-1 leading-tight">{lesson.title}</p>

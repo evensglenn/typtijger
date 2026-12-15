@@ -10,8 +10,8 @@ import { PlayerAvatar, StripedCircle } from './components/StripedCircle';
 import { Home, type HomePlayer } from './screens/Home';
 import { Practice } from './screens/Practice';
 import { Results } from './screens/Results';
-import { generateText, ROUND_LENGTHS } from './lessons';
-import { applyRound, emptyProgress, isUnlocked, lessonProgress } from './progress';
+import { generateText, nextLessonId, ROUND_LENGTHS } from './lessons';
+import { applyRound, emptyProgress, isUnlocked, lessonProgress, weakKeys } from './progress';
 import type { Progress, RoundResult, RoundStats } from './types';
 
 const APP_VERSION = __APP_VERSION__;
@@ -362,7 +362,7 @@ function PlayerScreens({
     setScreen({
       name: 'practice',
       lessonId,
-      text: generateText(lessonId, ROUND_LENGTHS[progress.settings.roundLength].chars),
+      text: generateText(lessonId, ROUND_LENGTHS[progress.settings.roundLength].chars, weakKeys(progress)),
       firstRound: lessonProgress(progress, lessonId).rounds === 0,
       round: Date.now(),
     });
@@ -372,7 +372,8 @@ function PlayerScreens({
     (stats: RoundStats) => {
       const { progress: next, result } = applyRound(progress, stats, Date.now());
       save(next);
-      setScreen({ name: 'results', result, canContinue: isGuest || isUnlocked(next, stats.lessonId + 1) });
+      const following = nextLessonId(stats.lessonId);
+      setScreen({ name: 'results', result, canContinue: following !== null && (isGuest || isUnlocked(next, following)) });
     },
     [progress, save, isGuest],
   );
@@ -402,7 +403,10 @@ function PlayerScreens({
         sound={progress.settings.sound}
         canContinue={screen.canContinue}
         onRetry={() => startLesson(lessonId)}
-        onNext={() => startLesson(lessonId + 1)}
+        onNext={() => {
+          const following = nextLessonId(lessonId);
+          if (following !== null) startLesson(following);
+        }}
         onHome={quit}
       />
     );

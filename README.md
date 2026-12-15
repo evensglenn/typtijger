@@ -8,10 +8,11 @@ Een webapp waarmee kinderen stap voor stap blind leren typen op een Belgisch AZE
 
 - **Wie typt er?** Elk kind logt één keer per toestel in met zijn eigen Google-account (Family Link); daarna wissel je met één tik. Gasten spelen zonder opslag.
 - **16 lessen** op Belgisch AZERTY: f/j, d/k, e/i, s/l, r/u, a/o, t/n, g/h, m/p, z/v, b/c, w/q, x/y, hoofdletters, komma en punt, zinnen. Klinkers komen vroeg, zodat er snel echte woorden zijn.
+- **5 herhalingen** (na les 3, 6, 9, 13 en 16) met alle letters tot dan toe; de toetsen die het kind vaak mist, komen extra terug.
 - **Schermtoetsenbord met vingerkleuren.** In de eerste ronde van een les licht de toets op; daarna pas na 3 seconden aarzelen, zodat je echt blind leert typen.
 - **Na een fout ga je pas verder met de juiste toets** (geen Backspace nodig).
-- **Sterren op nauwkeurigheid** (85%, 92%, 97%), snelheid als persoonlijk record per les. De volgende les gaat open met ⭐⭐ of na 3 rondes met ⭐.
-- **Een tijger die meegroeit** in 5 fases op het totaal aantal sterren.
+- **Sterren op nauwkeurigheid** (85%, 92%, 97%), snelheid als persoonlijk record per les. De volgende les gaat open na 2 rondes met ⭐⭐ of 4 rondes met ⭐.
+- **Een tijger die meegroeit** in 10 fases op het totaal aantal sterren, en nooit krimpt.
 - Rondelengte en geluid per kind, waarschuwing bij Caps Lock of een toetsenbord dat op QWERTY staat.
 - Werkt offline verder na de eerste login; synchroniseert tussen toestellen via Firebase.
 

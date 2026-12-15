@@ -1,4 +1,4 @@
-import { LESSONS } from './lessons';
+import { LESSONS, nextLessonId, previousLessonId } from './lessons';
 import type { LessonProgress, Progress, RoundResult, RoundStats } from './types';
 
 export const MAX_RECENT_ROUNDS = 20;
@@ -8,12 +8,24 @@ export const emptyProgress = (): Progress => ({
   settings: { roundLength: 'kort', sound: true },
   missedKeys: {},
   recentRounds: [],
+  bestStage: 0,
 });
 
-const emptyLesson = (): LessonProgress => ({ stars: 0, bestWpm: 0, bestAccuracy: 0, rounds: 0, roundsWithStar: 0 });
+const emptyLesson = (): LessonProgress => ({ stars: 0, bestWpm: 0, bestAccuracy: 0, rounds: 0, roundsWithStar: 0, roundsWithTwoStars: 0 });
 
-export const lessonProgress = (progress: Progress, lessonId: number): LessonProgress =>
-  ({ ...emptyLesson(), ...progress.lessons[String(lessonId)] });
+export function lessonProgress(progress: Progress, lessonId: number): LessonProgress {
+  const saved = progress.lessons[String(lessonId)];
+  return {
+    ...emptyLesson(),
+    ...saved,
+    // Voortgang van vóór v1.2.0 telde dit nog niet: wie toen ⭐⭐ had, was er al door
+    roundsWithTwoStars: saved?.roundsWithTwoStars ?? (saved && saved.stars >= 2 ? ROUNDS_TO_PASS_WITH_TWO_STARS : 0),
+  };
+}
+
+/** Een les is "gehaald" na 2 rondes met ⭐⭐, of 4 rondes met minstens ⭐ */
+export const ROUNDS_TO_PASS_WITH_TWO_STARS = 2;
+export const ROUNDS_TO_PASS_WITH_ONE_STAR = 4;
 
 /** Sterren enkel op nauwkeurigheid: eerst juist, dan pas snel */
 export function starsFor(accuracy: number): number {
@@ -35,44 +47,62 @@ export function wpmOf(chars: number, ms: number): number {
   return Math.round((chars / 5 / (ms / 60000)) * 10) / 10;
 }
 
-/** Les 1 is altijd open; daarna: de vorige les met ⭐⭐, of 3 rondes met minstens ⭐ */
-export function isUnlocked(progress: Progress, lessonId: number): boolean {
-  if (lessonId <= 1) return true;
-  const previous = lessonProgress(progress, lessonId - 1);
-  return previous.stars >= 2 || previous.roundsWithStar >= 3;
+export function isPassed(progress: Progress, lessonId: number): boolean {
+  const lp = lessonProgress(progress, lessonId);
+  return lp.roundsWithTwoStars >= ROUNDS_TO_PASS_WITH_TWO_STARS || lp.roundsWithStar >= ROUNDS_TO_PASS_WITH_ONE_STAR;
 }
 
-/** De les waar het kind best verder oefent: de eerste open les met minder dan ⭐⭐ */
+/** De eerste les is altijd open; elke volgende les (of herhaling) pas als de vorige gehaald is */
+export function isUnlocked(progress: Progress, lessonId: number): boolean {
+  const previous = previousLessonId(lessonId);
+  return previous === null || isPassed(progress, previous);
+}
+
+/** De les waar het kind best verder oefent: de eerste open les die nog niet gehaald is */
 export function recommendedLesson(progress: Progress): number {
   const open = LESSONS.filter(lesson => isUnlocked(progress, lesson.id));
-  const todo = open.find(lesson => lessonProgress(progress, lesson.id).stars < 2);
+  const todo = open.find(lesson => !isPassed(progress, lesson.id));
   return (todo ?? open[open.length - 1]).id;
+}
+
+/** Toetsen die dit kind het vaakst mist (voor de herhalingen) */
+export function weakKeys(progress: Progress, count = 4): string[] {
+  return Object.entries(progress.missedKeys)
+    .filter(([, misses]) => misses >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, count)
+    .map(([key]) => charFromKey(key));
 }
 
 export const totalStars = (progress: Progress) =>
   Object.values(progress.lessons).reduce((sum, lesson) => sum + (lesson?.stars ?? 0), 0);
 
+// 21 lessen x 3 sterren = 63. De kroon (55) en het goud (63) vragen ook de laatste lessen.
 export const TIGER_STAGES = [
   { minStars: 0, name: 'Pasgeboren welpje' },
-  { minStars: 2, name: 'Nieuwsgierig welpje' },
-  { minStars: 5, name: 'Speels welpje' },
-  { minStars: 9, name: 'Dappere welp' },
-  { minStars: 14, name: 'Jonge tijger' },
-  { minStars: 20, name: 'Snelle tijger' },
-  { minStars: 27, name: 'Sterke tijger' },
-  { minStars: 34, name: 'Wijze tijger' },
-  { minStars: 42, name: 'Koning van de jungle' },
-  { minStars: 48, name: 'Gouden legende' },
+  { minStars: 3, name: 'Nieuwsgierig welpje' },
+  { minStars: 7, name: 'Speels welpje' },
+  { minStars: 12, name: 'Dappere welp' },
+  { minStars: 18, name: 'Jonge tijger' },
+  { minStars: 26, name: 'Snelle tijger' },
+  { minStars: 35, name: 'Sterke tijger' },
+  { minStars: 45, name: 'Wijze tijger' },
+  { minStars: 55, name: 'Koning van de jungle' },
+  { minStars: 63, name: 'Gouden legende' },
 ];
 
-/** Fase 0 tot 9 (index in TIGER_STAGES) */
+/** Drempels van v1.1 (16 lessen), enkel om de bereikte fase van toen te bewaren */
+const STAGE_THRESHOLDS_V1_1 = [0, 2, 5, 9, 14, 20, 27, 34, 42, 48];
+
+const stageFor = (stars: number, thresholds: number[]) => thresholds.filter(min => stars >= min).length - 1;
+
+/** Fase 0 tot 9 (index in TIGER_STAGES) volgens de sterren alleen */
 export function tigerStage(stars: number): number {
-  let stage = 0;
-  TIGER_STAGES.forEach((s, index) => {
-    if (stars >= s.minStars) stage = index;
-  });
-  return stage;
+  return stageFor(stars, TIGER_STAGES.map(stage => stage.minStars));
 }
+
+/** De fase die de tijger toont: hij krimpt nooit, ook niet als de drempels wijzigen */
+export const shownStage = (progress: Progress) => Math.max(progress.bestStage, tigerStage(totalStars(progress)));
 
 export const charKey = (char: string) => String(char.codePointAt(0));
 export const charFromKey = (key: string) => String.fromCodePoint(Number(key));
@@ -90,6 +120,7 @@ export function applyRound(progress: Progress, stats: RoundStats, now: number): 
     bestAccuracy: Math.max(before.bestAccuracy, accuracy),
     rounds: before.rounds + 1,
     roundsWithStar: before.roundsWithStar + (stars >= 1 ? 1 : 0),
+    roundsWithTwoStars: before.roundsWithTwoStars + (stars >= 2 ? 1 : 0),
   };
 
   const missedKeys = { ...progress.missedKeys };
@@ -98,16 +129,18 @@ export function applyRound(progress: Progress, stats: RoundStats, now: number): 
     missedKeys[key] = (missedKeys[key] ?? 0) + count;
   }
 
-  const next: Progress = {
+  const withRound: Progress = {
     ...progress,
     lessons: { ...progress.lessons, [String(stats.lessonId)]: updatedLesson },
     missedKeys,
     recentRounds: [{ lessonId: stats.lessonId, accuracy, wpm, stars, at: now }, ...progress.recentRounds].slice(0, MAX_RECENT_ROUNDS),
   };
+  const stageBefore = shownStage(progress);
+  const next: Progress = { ...withRound, bestStage: shownStage(withRound) };
 
-  const nextLessonId = stats.lessonId + 1;
+  const following = nextLessonId(stats.lessonId);
   const unlockedLessonId =
-    nextLessonId <= LESSONS.length && !isUnlocked(progress, nextLessonId) && isUnlocked(next, nextLessonId) ? nextLessonId : null;
+    following !== null && !isUnlocked(progress, following) && isUnlocked(next, following) ? following : null;
 
   return {
     progress: next,
@@ -119,8 +152,8 @@ export function applyRound(progress: Progress, stats: RoundStats, now: number): 
       // Een eerste ronde is geen "record": er was nog niets om te verbeteren
       isBestWpm: before.rounds > 0 && wpm > before.bestWpm,
       unlockedLessonId,
-      stageBefore: tigerStage(totalStars(progress)),
-      stageAfter: tigerStage(totalStars(next)),
+      stageBefore,
+      stageAfter: next.bestStage,
     },
   };
 }
@@ -133,5 +166,10 @@ export function normalizeProgress(data: Partial<Progress> | undefined): Progress
     settings: { ...base.settings, ...data?.settings },
     missedKeys: data?.missedKeys ?? base.missedKeys,
     recentRounds: Array.isArray(data?.recentRounds) ? data.recentRounds : base.recentRounds,
+    // Voortgang van vóór v1.2.0: de fase van toen bewaren, zodat de tijger niet krimpt
+    bestStage:
+      typeof data?.bestStage === 'number'
+        ? data.bestStage
+        : stageFor(totalStars({ ...base, lessons: data?.lessons ?? {} }), STAGE_THRESHOLDS_V1_1),
   };
 }

@@ -5,8 +5,10 @@ export interface LessonProgress {
   bestWpm: number;
   bestAccuracy: number;
   rounds: number;
-  /** Rondes met minstens één ster (na 3 gaat de volgende les toch open) */
+  /** Rondes met minstens één ster (na 4 gaat de volgende les toch open) */
   roundsWithStar: number;
+  /** Rondes met minstens twee sterren (na 2 gaat de volgende les open) */
+  roundsWithTwoStars: number;
 }
 
 export interface RecentRound {
@@ -25,6 +27,8 @@ export interface Progress {
   /** Aantal fouten per gevraagd teken, met de tekencode als sleutel */
   missedKeys: Record<string, number>;
   recentRounds: RecentRound[];
+  /** Hoogste tijgerfase ooit bereikt: de tijger krimpt nooit */
+  bestStage: number;
 }
 
 export interface RoundStats {

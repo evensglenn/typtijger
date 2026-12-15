@@ -1,9 +1,10 @@
 import { WORDS, SENTENCES } from './words';
 import type { RoundLength } from './types';
 
-export type LessonKind = 'letters' | 'capitals' | 'punctuation' | 'sentences';
+export type LessonKind = 'letters' | 'capitals' | 'punctuation' | 'sentences' | 'review';
 
 export interface Lesson {
+  /** Vast nummer, ook de sleutel van de opgeslagen voortgang. Herhalingen hebben 101 tot 105. */
   id: number;
   title: string;
   /** Nieuwe toetsen in deze les */
@@ -16,19 +17,24 @@ export const LESSONS: Lesson[] = [
   { id: 1, title: 'f en j', newKeys: ['f', 'j'], kind: 'letters', tip: 'Je wijsvingers rusten altijd op f en j. De spatie druk je met je duim.' },
   { id: 2, title: 'd en k', newKeys: ['d', 'k'], kind: 'letters', tip: 'Je middelvingers liggen naast je wijsvingers, op d en k.' },
   { id: 3, title: 'e en i', newKeys: ['e', 'i'], kind: 'letters', tip: 'Je middelvingers gaan een rij omhoog naar e en i. Nu kun je al echte woorden typen!' },
+  { id: 101, title: 'Herhaling 1', newKeys: [], kind: 'review', tip: 'Alles wat je al kent door elkaar: f j d k e i. Toetsen die je vaak mist, komen extra terug.' },
   { id: 4, title: 's en l', newKeys: ['s', 'l'], kind: 'letters', tip: 'Je ringvingers rusten op s en l.' },
   { id: 5, title: 'r en u', newKeys: ['r', 'u'], kind: 'letters', tip: 'Je wijsvingers gaan schuin omhoog naar r en u.' },
   { id: 6, title: 'a en o', newKeys: ['a', 'o'], kind: 'letters', tip: 'De a typ je met je linkerpink, de o met je rechterringvinger.' },
+  { id: 102, title: 'Herhaling 2', newKeys: [], kind: 'review', tip: 'Herhaal alle letters tot nu toe. Rustig typen, eerst juist en dan pas snel.' },
   { id: 7, title: 't en n', newKeys: ['t', 'n'], kind: 'letters', tip: 'De t ligt boven de g, de n onder de h. Allebei voor je wijsvingers.' },
   { id: 8, title: 'g en h', newKeys: ['g', 'h'], kind: 'letters', tip: 'Schuif je wijsvinger even opzij naar g of h, en daarna meteen terug naar f of j.' },
   { id: 9, title: 'm en p', newKeys: ['m', 'p'], kind: 'letters', tip: 'Je rechterpink rust op de m en gaat omhoog naar de p.' },
+  { id: 103, title: 'Herhaling 3', newKeys: [], kind: 'review', tip: 'Een mix van alle letters tot de p. Toetsen die je vaak mist, komen extra terug.' },
   { id: 10, title: 'z en v', newKeys: ['z', 'v'], kind: 'letters', tip: 'De z is voor je linkerringvinger, de v voor je linkerwijsvinger.' },
   { id: 11, title: 'b en c', newKeys: ['b', 'c'], kind: 'letters', tip: 'De b typ je met je linkerwijsvinger, de c met je linkermiddelvinger.' },
   { id: 12, title: 'w en q', newKeys: ['w', 'q'], kind: 'letters', tip: 'Allebei voor je linkerpink: de q op de thuisrij, de w eronder.' },
   { id: 13, title: 'x en y', newKeys: ['x', 'y'], kind: 'letters', tip: 'Nu ken je alle letters! De x is voor je linkerringvinger, de y voor je rechterwijsvinger.' },
+  { id: 104, title: 'Herhaling 4', newKeys: [], kind: 'review', tip: 'Alle letters van het alfabet door elkaar. Kijk niet naar je handen!' },
   { id: 14, title: 'Hoofdletters', newKeys: ['Shift'], kind: 'capitals', tip: 'Houd Shift ingedrukt met de pink van de andere hand. Letter links? Dan rechter-Shift.' },
   { id: 15, title: 'Komma en punt', newKeys: [',', '.'], kind: 'punctuation', tip: 'De komma typ je met je rechterwijsvinger. Voor de punt houd je Shift in en druk je ; met je middelvinger.' },
   { id: 16, title: 'Zinnen typen', newKeys: [], kind: 'sentences', tip: 'Typ echte zinnen. Kijk niet naar je handen, je vingers weten de weg!' },
+  { id: 105, title: 'Grote herhaling', newKeys: [], kind: 'review', tip: 'Alles samen: letters, hoofdletters, komma en punt.' },
 ];
 
 export const ROUND_LENGTHS: Record<RoundLength, { label: string; chars: number }> = {
@@ -39,9 +45,25 @@ export const ROUND_LENGTHS: Record<RoundLength, { label: string; chars: number }
 
 export const getLesson = (id: number) => LESSONS.find(lesson => lesson.id === id) ?? LESSONS[0];
 
+/** Plaats in de leerlijn (de nummers zelf liggen vast en zijn niet doorlopend) */
+export const lessonIndex = (id: number) => LESSONS.findIndex(lesson => lesson.id === id);
+
+/** De les die na deze komt, of null aan het einde */
+export const nextLessonId = (id: number): number | null => LESSONS[lessonIndex(id) + 1]?.id ?? null;
+
+/** De les ervoor, of null voor de eerste */
+export const previousLessonId = (id: number): number | null => (lessonIndex(id) > 0 ? LESSONS[lessonIndex(id) - 1].id : null);
+
+export const isReview = (id: number) => getLesson(id).kind === 'review';
+
+/** "Les 7" of "Herhaling 2" */
+export const lessonLabel = (id: number) => (isReview(id) ? getLesson(id).title : `Les ${id}`);
+
 /** Alle letters die je kent na deze les */
 export function lettersUpTo(lessonId: number): string[] {
-  return LESSONS.filter(lesson => lesson.id <= lessonId && lesson.kind === 'letters').flatMap(lesson => lesson.newKeys);
+  return LESSONS.slice(0, lessonIndex(lessonId) + 1)
+    .filter(lesson => lesson.kind === 'letters')
+    .flatMap(lesson => lesson.newKeys);
 }
 
 const pick = <T>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
@@ -72,13 +94,47 @@ function pickNext(pool: string[], previous: string | undefined): string {
 export const capitalize = (word: string) =>
   word.startsWith('ij') ? 'IJ' + word.slice(2) : word.charAt(0).toUpperCase() + word.slice(1);
 
-/** Maak een nieuwe oefentekst voor deze les van ongeveer `targetChars` tekens */
-export function generateText(lessonId: number, targetChars: number): string {
+/** Korte zinnetjes met hoofdletter, soms een komma en een punt */
+function sentence(pickWord: (previous: string | undefined) => string): string {
+  const count = 3 + Math.floor(Math.random() * 3);
+  const words: string[] = [];
+  for (let i = 0; i < count; i++) words.push(pickWord(words[i - 1]));
+  words[0] = capitalize(words[0]);
+  if (count > 3 && Math.random() < 0.6) {
+    const commaAt = 1 + Math.floor(Math.random() * (count - 2));
+    words[commaAt] += ',';
+  }
+  words[count - 1] += '.';
+  return words.join(' ');
+}
+
+/**
+ * Maak een nieuwe oefentekst voor deze les van ongeveer `targetChars` tekens.
+ * `weakKeys`: toetsen die dit kind vaak mist; herhalingen laten die extra terugkomen.
+ */
+export function generateText(lessonId: number, targetChars: number, weakKeys: string[] = []): string {
   const lesson = getLesson(lessonId);
   const known = lettersUpTo(lessonId);
   const allWords = wordsFor(known);
   const parts: string[] = [];
   const length = () => parts.join(' ').length;
+
+  if (lesson.kind === 'review') {
+    const weak = [...new Set(weakKeys.map(key => key.toLowerCase()))].filter(key => known.includes(key));
+    const weakWords = allWords.filter(word => weak.some(char => word.includes(char)));
+    const pickWord = (previous: string | undefined) =>
+      pickNext(weakWords.length >= 3 && Math.random() < 0.5 ? weakWords : allWords, previous);
+
+    if (known.length === 26 && lessonIndex(lessonId) === LESSONS.length - 1) {
+      // Grote herhaling: ook hoofdletters, komma en punt
+      while (length() < targetChars) parts.push(sentence(pickWord));
+      return parts.join(' ');
+    }
+    while (length() < targetChars) {
+      parts.push(weak.length > 0 && Math.random() < 0.12 ? drillChunk(known, weak) : pickWord(parts[parts.length - 1]));
+    }
+    return parts.join(' ');
+  }
 
   if (lesson.kind === 'sentences') {
     const pool = [...SENTENCES];
@@ -89,18 +145,7 @@ export function generateText(lessonId: number, targetChars: number): string {
   }
 
   if (lesson.kind === 'punctuation') {
-    while (length() < targetChars) {
-      const count = 3 + Math.floor(Math.random() * 3);
-      const words: string[] = [];
-      for (let i = 0; i < count; i++) words.push(pickNext(allWords, words[i - 1]));
-      words[0] = capitalize(words[0]);
-      if (count > 3 && Math.random() < 0.6) {
-        const commaAt = 1 + Math.floor(Math.random() * (count - 2));
-        words[commaAt] += ',';
-      }
-      words[count - 1] += '.';
-      parts.push(words.join(' '));
-    }
+    while (length() < targetChars) parts.push(sentence(previous => pickNext(allWords, previous)));
     return parts.join(' ');
   }
 
