@@ -21,9 +21,10 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        // Firebase apart, zodat de app-code klein blijft en los gecachet wordt
+        // Firebase in één apart bestand, zodat het los gecachet wordt.
+        // Niet verder opsplitsen: firebase en firestore verwijzen naar elkaar,
+        // en twee aparte bestanden gaven een crash bij het opstarten.
         manualChunks(id) {
-          if (id.includes('/@firebase/firestore') || id.includes('/@firebase/webchannel-wrapper')) return 'firestore';
           if (id.includes('/firebase/') || id.includes('/@firebase/')) return 'firebase';
         },
       },

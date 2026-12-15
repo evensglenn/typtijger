@@ -18,6 +18,7 @@ Enkel committen met toestemming van Glenn, en nooit zelf pushen: een push naar `
 ## Controles
 
 - `npx tsc --noEmit` en `npm test` (unit tests).
+- Voor een push ook de **gebouwde** versie testen (`npm run build && npx vite preview`): de ontwikkelserver verbergt fouten in de bundel, zoals de crash door Firebase op te splitsen in meerdere chunks (v1.1.0).
 - Bij wijzigingen aan `firestore.rules` of Firestore-code: `npm run test:emulator` (Java 21+, `scripts/emulators.mjs` vindt Homebrew's openjdk@21).
 - `npm run dev:local` draait de app tegen de Firebase-emulators (demoproject `demo-typtijger`), zonder de echte gegevens van de kinderen te raken. `npm run dev` gebruikt het echte project.
 - Wijzigt `firestore.rules`, dan moet Glenn de regels ook in de Firebase-console publiceren (zie FIREBASE-SETUP.md).
