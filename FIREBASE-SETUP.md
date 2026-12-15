@@ -13,6 +13,14 @@ Het project heet `typtijger-b208d`. De console wijzigt soms van indeling: gebrui
 5. **Firestore aanmaken**: [Firestore](https://console.firebase.google.com/project/typtijger-b208d/firestore) (in het menu: Databases & Storage → Firestore) → Database maken → **Production mode** → locatie `europe-west1 (Belgium)`.
 6. **Regels plakken**: Firestore → tab *Rules* → vervang alles door de inhoud van [`firestore.rules`](firestore.rules) → Publiceren.
 
+7. **API-sleutel beperken** (aanbevolen): [Google Cloud → Credentials](https://console.cloud.google.com/apis/credentials?project=typtijger-b208d) → *Browser key* →
+   *Website restrictions* met exact deze vier regels:
+   - `evensglenn.github.io/*`
+   - `localhost:3000/*`
+   - `127.0.0.1:3000/*`
+   - `typtijger-b208d.firebaseapp.com/*` ← **niet vergeten**: het Google-loginvenster draait op dit domein.
+     Zonder deze regel faalt de login met "The requested action is invalid".
+
 ## Family Link
 
 Op [families.google.com](https://families.google.com) (of in de Family Link-app), per kind:
