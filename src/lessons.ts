@@ -1,0 +1,127 @@
+import { WORDS, SENTENCES } from './words';
+import type { RoundLength } from './types';
+
+export type LessonKind = 'letters' | 'capitals' | 'punctuation' | 'sentences';
+
+export interface Lesson {
+  id: number;
+  title: string;
+  /** Nieuwe toetsen in deze les */
+  newKeys: string[];
+  kind: LessonKind;
+  tip: string;
+}
+
+export const LESSONS: Lesson[] = [
+  { id: 1, title: 'f en j', newKeys: ['f', 'j'], kind: 'letters', tip: 'Voel de streepjes op f en j: daar rusten je wijsvingers altijd. De spatie druk je met je duim.' },
+  { id: 2, title: 'd en k', newKeys: ['d', 'k'], kind: 'letters', tip: 'Je middelvingers liggen naast je wijsvingers, op d en k.' },
+  { id: 3, title: 's en l', newKeys: ['s', 'l'], kind: 'letters', tip: 'Je ringvingers rusten op s en l.' },
+  { id: 4, title: 'q en m', newKeys: ['q', 'm'], kind: 'letters', tip: 'Je pinken liggen op q en m. Nu staan al je vingers op de thuisrij!' },
+  { id: 5, title: 'g en h', newKeys: ['g', 'h'], kind: 'letters', tip: 'Schuif je wijsvinger even opzij naar g of h, en daarna meteen terug naar f of j.' },
+  { id: 6, title: 'e en i', newKeys: ['e', 'i'], kind: 'letters', tip: 'Je middelvingers gaan een rij omhoog. Nu kun je al echte woorden typen!' },
+  { id: 7, title: 'r en u', newKeys: ['r', 'u'], kind: 'letters', tip: 'Je wijsvingers gaan schuin omhoog naar r en u.' },
+  { id: 8, title: 'a en o', newKeys: ['a', 'o'], kind: 'letters', tip: 'De a typ je met je linkerpink, de o met je rechterringvinger.' },
+  { id: 9, title: 't en n', newKeys: ['t', 'n'], kind: 'letters', tip: 'De t ligt boven g, de n ligt onder h. Allebei voor je wijsvingers.' },
+  { id: 10, title: 'z en p', newKeys: ['z', 'p'], kind: 'letters', tip: 'De z is voor je linkerringvinger, de p voor je rechterpink.' },
+  { id: 11, title: 'v en b', newKeys: ['v', 'b'], kind: 'letters', tip: 'Je linkerwijsvinger gaat naar beneden voor v en b.' },
+  { id: 12, title: 'c en w', newKeys: ['c', 'w'], kind: 'letters', tip: 'De c typ je met je linkermiddelvinger, de w met je linkerpink.' },
+  { id: 13, title: 'x en y', newKeys: ['x', 'y'], kind: 'letters', tip: 'Nu ken je alle letters! De x is voor je linkerringvinger, de y voor je rechterwijsvinger.' },
+  { id: 14, title: 'Hoofdletters', newKeys: ['Shift'], kind: 'capitals', tip: 'Houd Shift ingedrukt met de pink van de andere hand. Letter links? Dan rechter-Shift.' },
+  { id: 15, title: 'Komma en punt', newKeys: [',', '.'], kind: 'punctuation', tip: 'De komma typ je met je rechterwijsvinger. Voor de punt houd je Shift in en druk je ; met je middelvinger.' },
+  { id: 16, title: 'Zinnen typen', newKeys: [], kind: 'sentences', tip: 'Typ echte zinnen. Kijk niet naar je handen, je vingers weten de weg!' },
+];
+
+export const ROUND_LENGTHS: Record<RoundLength, { label: string; chars: number }> = {
+  kort: { label: 'Kort', chars: 60 },
+  normaal: { label: 'Normaal', chars: 120 },
+  lang: { label: 'Lang', chars: 200 },
+};
+
+export const getLesson = (id: number) => LESSONS.find(lesson => lesson.id === id) ?? LESSONS[0];
+
+/** Alle letters die je kent na deze les */
+export function lettersUpTo(lessonId: number): string[] {
+  return LESSONS.filter(lesson => lesson.id <= lessonId && lesson.kind === 'letters').flatMap(lesson => lesson.newKeys);
+}
+
+const pick = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
+
+/** Letterreeksjes zoals "fjf jjd" voor lessen waarin nog weinig woorden mogelijk zijn */
+function drillChunk(known: string[], focus: string[]): string {
+  const length = 2 + Math.floor(Math.random() * 3);
+  let chunk = '';
+  for (let i = 0; i < length; i++) {
+    chunk += Math.random() < 0.6 && focus.length > 0 ? pick(focus) : pick(known);
+  }
+  return chunk;
+}
+
+function wordsFor(known: string[]): string[] {
+  const allowed = new Set(known);
+  return WORDS.filter(word => [...word].every(char => allowed.has(char)));
+}
+
+function pickNext(pool: string[], previous: string | undefined): string {
+  if (pool.length === 1) return pool[0];
+  let word = pick(pool);
+  for (let tries = 0; word === previous && tries < 5; tries++) word = pick(pool);
+  return word;
+}
+
+const capitalize = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
+/** Maak een nieuwe oefentekst voor deze les van ongeveer `targetChars` tekens */
+export function generateText(lessonId: number, targetChars: number): string {
+  const lesson = getLesson(lessonId);
+  const known = lettersUpTo(lessonId);
+  const allWords = wordsFor(known);
+  const parts: string[] = [];
+  const length = () => parts.join(' ').length;
+
+  if (lesson.kind === 'sentences') {
+    const pool = [...SENTENCES];
+    while (length() < targetChars && pool.length > 0) {
+      parts.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+    return parts.join(' ');
+  }
+
+  if (lesson.kind === 'punctuation') {
+    while (length() < targetChars) {
+      const count = 3 + Math.floor(Math.random() * 3);
+      const words: string[] = [];
+      for (let i = 0; i < count; i++) words.push(pickNext(allWords, words[i - 1]));
+      words[0] = capitalize(words[0]);
+      if (count > 3 && Math.random() < 0.6) {
+        const commaAt = 1 + Math.floor(Math.random() * (count - 2));
+        words[commaAt] += ',';
+      }
+      words[count - 1] += '.';
+      parts.push(words.join(' '));
+    }
+    return parts.join(' ');
+  }
+
+  if (lesson.kind === 'capitals') {
+    while (length() < targetChars) {
+      const word = pickNext(allWords, parts[parts.length - 1]?.toLowerCase());
+      parts.push(Math.random() < 0.5 ? capitalize(word) : word);
+    }
+    return parts.join(' ');
+  }
+
+  // Letterlessen: echte woorden zodra er genoeg zijn, anders letterreeksjes
+  const focus = lesson.newKeys;
+  const focusWords = allWords.filter(word => focus.some(char => word.includes(char)));
+  const useWords = allWords.length >= 8;
+
+  while (length() < targetChars) {
+    if (!useWords || Math.random() < 0.15) {
+      parts.push(drillChunk(known, focus));
+    } else {
+      const pool = focusWords.length >= 3 && Math.random() < 0.65 ? focusWords : allWords;
+      parts.push(pickNext(pool, parts[parts.length - 1]));
+    }
+  }
+  return parts.join(' ');
+}

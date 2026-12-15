@@ -1,0 +1,5 @@
+{
+  "name": "TypTijger",
+  "description": "Een webapp waarmee kinderen stap voor stap blind leren typen op een Belgisch AZERTY-toetsenbord.",
+  "requestFramePermissions": []
+}

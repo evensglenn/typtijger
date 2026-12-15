@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#c2410c"/></linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fef3c7"/></linearGradient>
+  </defs>
+  <!-- Volledige achtergrond: het toestel bepaalt zelf de vorm -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- Tijgerstrepen -->
+  <g fill="#431407" opacity="0.55">
+    <path d="M0 70 C70 80 120 110 150 150 C100 130 50 125 0 130 Z"/>
+    <path d="M0 230 C60 235 95 250 112 270 C70 262 35 265 0 278 Z"/>
+    <path d="M0 380 C70 370 120 345 150 312 C105 330 50 340 0 336 Z"/>
+    <path d="M512 70 C442 80 392 110 362 150 C412 130 462 125 512 130 Z"/>
+    <path d="M512 230 C452 235 417 250 400 270 C442 262 477 265 512 278 Z"/>
+    <path d="M512 380 C442 370 392 345 362 312 C407 330 462 340 512 336 Z"/>
+  </g>
+  <!-- Toets met schaduw -->
+  <rect x="136" y="148" width="240" height="240" rx="44" fill="#431407" opacity="0.35"/>
+  <rect x="136" y="128" width="240" height="240" rx="44" fill="#fdba74"/>
+  <rect x="152" y="136" width="208" height="200" rx="34" fill="url(#cap)"/>
+  <!-- Letter F met voelstreepje -->
+  <path d="M212 186 H304 V216 H246 V240 H292 V270 H246 V306 H212 Z" fill="#7c2d12"/>
+  <rect x="226" y="318" width="60" height="9" rx="4.5" fill="#7c2d12" opacity="0.6"/>
+</svg>
