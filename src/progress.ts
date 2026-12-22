@@ -207,6 +207,26 @@ export function applyRound(progress: Progress, stats: RoundStats, now: number): 
   };
 }
 
+/**
+ * Woordenregen bewaart zijn record als een "les" zonder sterren. Zo past het in de
+ * bestaande Firestore-regels en telt het niet mee voor de tijger of de leerlijn.
+ */
+export const GAME_ID = 400;
+
+export const gameBest = (progress: Progress) => lessonProgress(progress, GAME_ID).bestScore ?? 0;
+
+export function applyGame(progress: Progress, caught: number): Progress {
+  const before = lessonProgress(progress, GAME_ID);
+  const updated: LessonProgress = { ...before, rounds: before.rounds + 1, bestScore: Math.max(before.bestScore ?? 0, caught) };
+  return { ...progress, lessons: { ...progress.lessons, [String(GAME_ID)]: updated } };
+}
+
+/** Gewone snelheid van het kind nu: de middelste van de laatste 5 rondes */
+export function typicalWpm(progress: Progress): number {
+  const speeds = progress.recentRounds.slice(0, 5).map(round => round.wpm).sort((a, b) => a - b);
+  return speeds.length > 0 ? speeds[Math.floor(speeds.length / 2)] : 5;
+}
+
 /** Voortgang uit Firestore aanvullen met standaardwaarden (oude of onvolledige documenten) */
 export function normalizeProgress(data: Partial<Progress> | undefined): Progress {
   const base = emptyProgress();

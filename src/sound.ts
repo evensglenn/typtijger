@@ -30,6 +30,8 @@ function tone(frequency: number, startIn: number, duration: number, volume = 0.0
 export const sounds = {
   /** Kort, laag tikje bij een fout */
   wrong: () => tone(180, 0, 0.12, 0.06, 'triangle'),
+  /** Woord gevangen in Woordenregen */
+  caught: () => tone(660, 0, 0.12, 0.06),
   /** Einde van een ronde */
   done: () => {
     tone(523, 0, 0.15);

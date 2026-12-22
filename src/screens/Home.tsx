@@ -1,11 +1,11 @@
 import { motion } from 'motion/react';
-import { ArrowLeftRight, BookOpen, CloudOff, Lock, Play, Repeat, RotateCcw, Target, Trash2, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, CloudOff, CloudRain, Lock, Play, Repeat, RotateCcw, Target, Trash2, Volume2, VolumeX } from 'lucide-react';
 import { PlayerAvatar, StripedCircle } from '../components/StripedCircle';
 import { Growth } from '../components/Growth';
 import { Stars } from '../components/Stars';
 import { Tiger } from '../components/Tiger';
 import { LESSONS, lessonLabel, ROUND_LENGTHS, STORIES_OPEN_WITH_LESSON } from '../lessons';
-import { isUnlocked, lessonProgress, practicedLetters, recommendedLesson, shownStage, TIGER_STAGES, totalStars, weakKeys } from '../progress';
+import { gameBest, isUnlocked, lessonProgress, practicedLetters, recommendedLesson, shownStage, TIGER_STAGES, totalStars, weakKeys } from '../progress';
 import { STORIES } from '../stories';
 import type { Progress, RoundLength } from '../types';
 import { UserRound } from 'lucide-react';
@@ -23,6 +23,7 @@ export function Home({
   onStart,
   onStartFocus,
   onStartStory,
+  onStartGame,
   onSettings,
   onSwitch,
   onRemove,
@@ -35,6 +36,7 @@ export function Home({
   onStart: (lessonId: number) => void;
   onStartFocus: () => void;
   onStartStory: (storyId: number) => void;
+  onStartGame: () => void;
   onSettings: (settings: Progress['settings']) => void;
   onSwitch: () => void;
   onRemove?: () => void;
@@ -120,6 +122,22 @@ export function Home({
               </kbd>
             ))}
           </span>
+        </motion.button>
+      )}
+
+      {/* Het spel gebruikt enkel geoefende letters, dus eerst minstens één ronde typen */}
+      {(isGuest || known.length > 0) && (
+        <motion.button
+          whileTap={{ scale: 0.98 }}
+          onClick={onStartGame}
+          className="w-full flex items-center gap-4 text-left rounded-3xl p-5 bg-sky-100 hover:bg-sky-200 dark:bg-sky-950/40 dark:hover:bg-sky-950/70 shadow-sm transition-colors"
+        >
+          <CloudRain className="w-8 h-8 shrink-0 text-sky-600 dark:text-sky-400" />
+          <span className="flex-1">
+            <span className="block font-display text-lg font-bold">Woordenregen</span>
+            <span className="block text-sm text-stone-600 dark:text-stone-300">Vang de woorden voor ze vallen</span>
+          </span>
+          {gameBest(progress) > 0 && <span className="text-sm font-semibold">record {gameBest(progress)}</span>}
         </motion.button>
       )}
 
