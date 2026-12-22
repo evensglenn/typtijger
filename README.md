@@ -18,6 +18,7 @@ Een webapp waarmee kinderen stap voor stap blind leren typen op een Belgisch AZE
 - **Na een fout ga je pas verder met de juiste toets** (geen Backspace nodig).
 - **Sterren op nauwkeurigheid** (85%, 92%, 97%), snelheid als persoonlijk record per les. De volgende les gaat open na 2 rondes met ⭐⭐ of 4 rondes met ⭐.
 - **Een tijger die meegroeit** in 10 fases op het totaal aantal sterren, en nooit krimpt.
+- **Dagdoel van 3 rondes** met een sticker als beloning, een weekoverzicht (4 dagen is een goede week, een dag missen mag) en accessoires voor de tijger. Woordenregen telt niet mee.
 - Rondelengte en geluid per kind, waarschuwing bij Caps Lock of een toetsenbord dat op QWERTY staat.
 - Opent en werkt ook zonder internet zodra je de app één keer online opende en inlogde; synchroniseert tussen toestellen via Firebase.
 

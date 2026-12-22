@@ -1,4 +1,5 @@
 import { LESSONS, lessonIndex, lettersUpTo, nextLessonId, previousLessonId } from './lessons';
+import { countRound } from './motivation';
 import type { KeyCount, LessonProgress, Progress, RoundResult, RoundStats } from './types';
 
 export const MAX_RECENT_ROUNDS = 20;
@@ -9,6 +10,9 @@ export const emptyProgress = (): Progress => ({
   missedKeys: {},
   recentRounds: [],
   bestStage: 0,
+  days: {},
+  goalDays: 0,
+  outfit: '',
 });
 
 const emptyLesson = (): LessonProgress => ({ stars: 0, bestWpm: 0, bestAccuracy: 0, rounds: 0, roundsWithStar: 0, roundsWithTwoStars: 0 });
@@ -191,7 +195,7 @@ export function applyRound(progress: Progress, stats: RoundStats, now: number): 
     recentRounds: [{ lessonId: stats.lessonId, accuracy, wpm, stars, at: now, keys }, ...progress.recentRounds].slice(0, MAX_RECENT_ROUNDS),
   };
   const stageBefore = shownStage(progress);
-  const next: Progress = { ...withRound, bestStage: shownStage(withRound) };
+  const { progress: next, goal } = countRound({ ...withRound, bestStage: shownStage(withRound) }, now);
 
   const following = nextLessonId(stats.lessonId);
   const unlockedLessonId =
@@ -209,6 +213,7 @@ export function applyRound(progress: Progress, stats: RoundStats, now: number): 
       unlockedLessonId,
       stageBefore,
       stageAfter: next.bestStage,
+      goal,
     },
   };
 }
@@ -246,5 +251,9 @@ export function normalizeProgress(data: Partial<Progress> | undefined): Progress
       typeof data?.bestStage === 'number'
         ? data.bestStage
         : stageFor(totalStars({ ...base, lessons: data?.lessons ?? {} }), STAGE_THRESHOLDS_V1_1),
+    // Vanaf v1.2.7
+    days: data?.days ?? base.days,
+    goalDays: data?.goalDays ?? base.goalDays,
+    outfit: data?.outfit ?? base.outfit,
   };
 }

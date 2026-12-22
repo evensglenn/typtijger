@@ -39,6 +39,20 @@ export interface Progress {
   recentRounds: RecentRound[];
   /** Hoogste tijgerfase ooit bereikt: de tijger krimpt nooit */
   bestStage: number;
+  /** Getypte rondes per dag (sleutel zoals 2026-03-09), enkel de laatste dagen */
+  days: Record<string, number>;
+  /** Aantal dagen waarop het dagdoel gehaald werd: elke dag een sticker */
+  goalDays: number;
+  /** Accessoire dat de tijger draagt (id uit OUTFITS), of leeg */
+  outfit: string;
+}
+
+/** Wat een ronde opleverde voor het dagdoel */
+export interface GoalResult {
+  roundsToday: number;
+  /** Net verdiend met deze ronde */
+  sticker: { emoji: string; name: string } | null;
+  outfit: { id: string; name: string } | null;
 }
 
 export interface RoundStats {
@@ -64,4 +78,5 @@ export interface RoundResult {
   unlockedLessonId: number | null;
   stageBefore: number;
   stageAfter: number;
+  goal: GoalResult;
 }

@@ -22,6 +22,7 @@ export function Game({
   wpm,
   best,
   stage,
+  outfit,
   sound,
   onScore,
   onQuit,
@@ -32,6 +33,7 @@ export function Game({
   wpm: number;
   best: number;
   stage: number;
+  outfit: string;
   sound: boolean;
   onScore: (caught: number) => void;
   onQuit: () => void;
@@ -180,7 +182,7 @@ export function Game({
           transition={{ duration: 0.25 }}
         >
           <motion.div key={game.caught} animate={game.caught > 0 ? { y: [0, -36, 0] } : undefined} transition={{ duration: 0.4 }}>
-            <Tiger stage={stage} className="w-20 h-20" />
+            <Tiger stage={stage} outfit={outfit} className="w-20 h-20" />
           </motion.div>
         </motion.div>
 
