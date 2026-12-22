@@ -80,17 +80,17 @@ export const FINGER_NAMES: Record<Finger, string> = {
 
 export const FINGER_ORDER: Finger[] = ['L5', 'L4', 'L3', 'L2', 'T', 'R2', 'R3', 'R4', 'R5'];
 
-/** Kleur per vinger: toets, oplichtende toets en bolletje */
-export const FINGER_COLORS: Record<Finger, { key: string; active: string; dot: string }> = {
-  L5: { key: 'bg-rose-100 dark:bg-rose-950/50', active: 'bg-rose-500 text-white', dot: 'bg-rose-400' },
-  L4: { key: 'bg-amber-100 dark:bg-amber-950/50', active: 'bg-amber-500 text-white', dot: 'bg-amber-400' },
-  L3: { key: 'bg-emerald-100 dark:bg-emerald-950/50', active: 'bg-emerald-500 text-white', dot: 'bg-emerald-400' },
-  L2: { key: 'bg-sky-100 dark:bg-sky-950/50', active: 'bg-sky-500 text-white', dot: 'bg-sky-400' },
-  T: { key: 'bg-stone-100 dark:bg-stone-800', active: 'bg-stone-500 text-white', dot: 'bg-stone-400' },
-  R2: { key: 'bg-violet-100 dark:bg-violet-950/50', active: 'bg-violet-500 text-white', dot: 'bg-violet-400' },
-  R3: { key: 'bg-emerald-100 dark:bg-emerald-950/50', active: 'bg-emerald-500 text-white', dot: 'bg-emerald-400' },
-  R4: { key: 'bg-amber-100 dark:bg-amber-950/50', active: 'bg-amber-500 text-white', dot: 'bg-amber-400' },
-  R5: { key: 'bg-rose-100 dark:bg-rose-950/50', active: 'bg-rose-500 text-white', dot: 'bg-rose-400' },
+/** Kleur per vinger: toets, oplichtende toets, bolletje en vinger op de tekening */
+export const FINGER_COLORS: Record<Finger, { key: string; active: string; dot: string; stroke: string }> = {
+  L5: { key: 'bg-rose-100 dark:bg-rose-950/50', active: 'bg-rose-500 text-white', dot: 'bg-rose-400', stroke: 'stroke-rose-500' },
+  L4: { key: 'bg-amber-100 dark:bg-amber-950/50', active: 'bg-amber-500 text-white', dot: 'bg-amber-400', stroke: 'stroke-amber-500' },
+  L3: { key: 'bg-emerald-100 dark:bg-emerald-950/50', active: 'bg-emerald-500 text-white', dot: 'bg-emerald-400', stroke: 'stroke-emerald-500' },
+  L2: { key: 'bg-sky-100 dark:bg-sky-950/50', active: 'bg-sky-500 text-white', dot: 'bg-sky-400', stroke: 'stroke-sky-500' },
+  T: { key: 'bg-stone-100 dark:bg-stone-800', active: 'bg-stone-500 text-white', dot: 'bg-stone-400', stroke: 'stroke-stone-500' },
+  R2: { key: 'bg-violet-100 dark:bg-violet-950/50', active: 'bg-violet-500 text-white', dot: 'bg-violet-400', stroke: 'stroke-violet-500' },
+  R3: { key: 'bg-emerald-100 dark:bg-emerald-950/50', active: 'bg-emerald-500 text-white', dot: 'bg-emerald-400', stroke: 'stroke-emerald-500' },
+  R4: { key: 'bg-amber-100 dark:bg-amber-950/50', active: 'bg-amber-500 text-white', dot: 'bg-amber-400', stroke: 'stroke-amber-500' },
+  R5: { key: 'bg-rose-100 dark:bg-rose-950/50', active: 'bg-rose-500 text-white', dot: 'bg-rose-400', stroke: 'stroke-rose-500' },
 };
 
 export interface KeyStroke {

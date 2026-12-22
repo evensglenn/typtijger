@@ -6,7 +6,7 @@ import {
 import type { LessonProgress, Progress, RoundStats } from '../src/types';
 
 const round = (lessonId: number, chars: number, errors: number, ms = 60000): RoundStats =>
-  ({ lessonId, chars, errors, ms, asked: { f: chars }, missed: errors ? { f: errors } : {} });
+  ({ lessonId, chars, errors, bestStreak: 0, ms, asked: { f: chars }, missed: errors ? { f: errors } : {} });
 
 const lesson = (partial: Partial<LessonProgress>): LessonProgress =>
   ({ stars: 0, bestWpm: 0, bestAccuracy: 0, rounds: 0, roundsWithStar: 0, roundsWithTwoStars: 0, ...partial });
@@ -145,7 +145,7 @@ describe('ronde verwerken', () => {
 
 describe('moeilijke toetsen', () => {
   const typed = (asked: Record<string, number>, missed: Record<string, number>, lessonId = 6): RoundStats =>
-    ({ lessonId, chars: 40, errors: Object.values(missed).reduce((a, b) => a + b, 0), ms: 60000, asked, missed });
+    ({ lessonId, chars: 40, errors: Object.values(missed).reduce((a, b) => a + b, 0), bestStreak: 0, ms: 60000, asked, missed });
   const play = (rounds: RoundStats[], start = emptyProgress()) => rounds.reduce((p, r, i) => applyRound(p, r, i).progress, start);
 
   it('kijkt naar het foutpercentage, niet naar het aantal fouten', () => {
