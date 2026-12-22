@@ -1,18 +1,19 @@
 // TypTijger: profielkiezer ("Wie typt er?") en per speler de lessen, het oefenen en de resultaten.
 
 import { useCallback, useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, MotionConfig } from 'motion/react';
 import { LogIn, Plus, RefreshCw, UserRound } from 'lucide-react';
 import { addProfile, firstNameFrom, loadProfiles, newAppName, removeProfile, saveProfiles, type StoredProfile } from './profiles';
 import { closeSession, currentUser, deleteProgress, openSession, saveProgress, signInChild, subscribeProgress } from './firebase';
 import { isFirebaseConfigured, USE_EMULATORS } from './firebase-config';
+import { JungleBackdrop } from './components/JungleBackdrop';
 import { PlayerAvatar, StripedCircle } from './components/StripedCircle';
 import { Game } from './screens/Game';
-import { Home, type HomePlayer } from './screens/Home';
+import { Home, type HomePlayer, type HomeTab } from './screens/Home';
 import { Practice } from './screens/Practice';
 import { Results } from './screens/Results';
-import { FOCUS_LESSON, generateFocusText, generateText, nextLessonId, ROUND_LENGTHS } from './lessons';
-import { applyGame, applyRound, emptyProgress, gameBest, isUnlocked, lessonProgress, practicedLetters, shownStage, typicalWpm, weakKeys } from './progress';
+import { FOCUS_LESSON, generateFocusText, generateText, lessonIndex, nextLessonId, ROUND_LENGTHS } from './lessons';
+import { applyGame, applyRound, emptyProgress, gameBest, isUnlocked, lessonProgress, practicedLetters, roundsToPass, shownStage, typicalWpm, weakKeys } from './progress';
 import { getStory } from './stories';
 import type { Progress, RoundResult, RoundStats } from './types';
 
@@ -161,8 +162,11 @@ export default function App() {
   };
 
   return (
-    <div className={`max-w-4xl mx-auto px-4 min-h-dvh flex flex-col font-sans ${practicing ? 'py-4' : 'py-8'}`}>
-      {!practicing && (
+    <MotionConfig reducedMotion="user">
+    {/* Tijdens het typen geen versiering */}
+    {!practicing && <JungleBackdrop />}
+    <div className={`max-w-4xl mx-auto px-4 min-h-dvh flex flex-col font-sans ${practicing ? 'py-4' : active ? 'py-5' : 'py-8'}`}>
+      {active === null && (
         <header className="text-center mb-8">
           <img src={LOGO_URL} alt="" className="w-20 h-20 mx-auto mb-3 drop-shadow-lg" />
           <h1 className="font-display text-4xl font-extrabold tracking-tight">
@@ -272,6 +276,7 @@ export default function App() {
         </footer>
       )}
     </div>
+    </MotionConfig>
   );
 }
 
@@ -357,6 +362,8 @@ function PlayerScreens({
   onReset?: () => void;
 }) {
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
+  // Hier bewaard, zodat je na een ronde op dezelfde plaats terugkomt
+  const [tab, setTab] = useState<HomeTab>('leren');
   const isGuest = player.kind === 'guest';
 
   useEffect(() => onPracticing(screen.name === 'practice' || screen.name === 'game'), [screen.name, onPracticing]);
@@ -447,6 +454,7 @@ function PlayerScreens({
         showTiger={!isGuest}
         sound={progress.settings.sound}
         canContinue={screen.canContinue}
+        roundsToGo={isGuest || lessonIndex(lessonId) < 0 ? 0 : roundsToPass(progress, lessonId)}
         onRetry={() => {
           if (lessonId === FOCUS_LESSON.id) startFocus(screen.focusKeys);
           else if (getStory(lessonId)) startStory(lessonId);
@@ -466,6 +474,8 @@ function PlayerScreens({
       player={player}
       progress={progress}
       pending={pending}
+      tab={tab}
+      onTab={setTab}
       onStart={startLesson}
       onStartFocus={() => startFocus()}
       onStartStory={startStory}

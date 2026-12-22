@@ -5,7 +5,7 @@ import { ArrowRight, List, RotateCcw, Trophy, Unlock } from 'lucide-react';
 import { Stars } from '../components/Stars';
 import { Tiger } from '../components/Tiger';
 import { keyName } from '../keyboard';
-import { getLesson, lessonLabel } from '../lessons';
+import { getLesson, lessonLabel, nextLessonId } from '../lessons';
 import { TIGER_STAGES } from '../progress';
 import { sounds } from '../sound';
 import type { RoundResult } from '../types';
@@ -27,6 +27,7 @@ export function Results({
   showTiger,
   sound,
   canContinue,
+  roundsToGo,
   onRetry,
   onNext,
   onHome,
@@ -36,6 +37,8 @@ export function Results({
   sound: boolean;
   /** Is er een volgende les, en is die open? */
   canContinue: boolean;
+  /** Goede rondes die nog nodig zijn voor de volgende les (0 = gehaald) */
+  roundsToGo: number;
   onRetry: () => void;
   onNext: () => void;
   onHome: () => void;
@@ -98,6 +101,12 @@ export function Results({
       {result.unlockedLessonId !== null && (
         <p className="flex items-center justify-center gap-2 font-bold text-emerald-600 dark:text-emerald-400">
           <Unlock className="w-5 h-5" /> {getLesson(result.unlockedLessonId).kind === 'review' ? `${getLesson(result.unlockedLessonId).title} is open` : `${lessonLabel(result.unlockedLessonId)} is open: ${getLesson(result.unlockedLessonId).title}`}
+        </p>
+      )}
+
+      {roundsToGo > 0 && nextLessonId(lesson.id) !== null && (
+        <p className="font-semibold text-stone-600 dark:text-stone-300">
+          Nog {roundsToGo} goede {roundsToGo === 1 ? 'ronde' : 'rondes'} tot {lessonLabel(nextLessonId(lesson.id)!).toLowerCase()}
         </p>
       )}
 
