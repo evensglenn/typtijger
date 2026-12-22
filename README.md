@@ -18,7 +18,7 @@ Een webapp waarmee kinderen stap voor stap blind leren typen op een Belgisch AZE
 - **Sterren op nauwkeurigheid** (85%, 92%, 97%), snelheid als persoonlijk record per les. De volgende les gaat open na 2 rondes met ⭐⭐ of 4 rondes met ⭐.
 - **Een tijger die meegroeit** in 10 fases op het totaal aantal sterren, en nooit krimpt.
 - Rondelengte en geluid per kind, waarschuwing bij Caps Lock of een toetsenbord dat op QWERTY staat.
-- Werkt offline verder na de eerste login; synchroniseert tussen toestellen via Firebase.
+- Opent en werkt ook zonder internet zodra je de app één keer online opende en inlogde; synchroniseert tussen toestellen via Firebase.
 
 ## Lokaal draaien
 
@@ -45,7 +45,7 @@ Zie [FIREBASE-SETUP.md](FIREBASE-SETUP.md) om het project aan te maken.
 
 ## Deployen
 
-Elke push naar `main` bouwt en deployt naar GitHub Pages via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). De Firestore-regels publiceer je in de Firebase-console.
+Elke push naar `main` test, bouwt en deployt naar GitHub Pages via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Faalt een test, dan gaat er niets online. Op een pull request draaien dezelfde controles zonder deploy. De Firestore-regels publiceer je in de Firebase-console.
 
 ## Tech stack
 

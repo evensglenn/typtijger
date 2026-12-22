@@ -1,12 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..800&family=Outfit:wght@100..900&family=JetBrains+Mono:wght@500;700&display=swap');
+/* Lettertypes zitten in de app zelf: zo werken ze ook offline, zonder Google Fonts */
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/outfit";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-700.css";
 @import "tailwindcss";
 
 /* Donker thema via data-theme op <html> (licht/donker/automatisch vanuit React) */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Outfit", sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit Variable", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
