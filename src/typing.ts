@@ -11,6 +11,9 @@ export interface TypingState {
   errorPositions: number[];
   /** Fouten per gevraagd teken */
   missed: Record<string, number>;
+  /** Juiste aanslagen na elkaar, nu en op zijn best */
+  streak: number;
+  bestStreak: number;
   startedAt: number | null;
   lastAt: number | null;
 }
@@ -23,6 +26,8 @@ export const startTyping = (text: string): TypingState => ({
   errors: 0,
   errorPositions: [],
   missed: {},
+  streak: 0,
+  bestStreak: 0,
   startedAt: null,
   lastAt: null,
 });
@@ -42,13 +47,15 @@ export function typeKey(state: TypingState, key: string, now: number): { state: 
         startedAt,
         lastAt: now,
         errors: state.errors + 1,
+        streak: 0,
         errorPositions: state.errorPositions.includes(state.pos) ? state.errorPositions : [...state.errorPositions, state.pos],
         missed: { ...state.missed, [expected]: (state.missed[expected] ?? 0) + 1 },
       },
     };
   }
 
-  const next = { ...state, startedAt, lastAt: now, pos: state.pos + 1 };
+  const streak = state.streak + 1;
+  const next = { ...state, startedAt, lastAt: now, pos: state.pos + 1, streak, bestStreak: Math.max(state.bestStreak, streak) };
   return { state: next, outcome: isDone(next) ? 'done' : 'correct' };
 }
 
@@ -59,6 +66,7 @@ export function roundStats(state: TypingState, lessonId: number): RoundStats {
     lessonId,
     chars: state.text.length,
     errors: state.errors,
+    bestStreak: state.bestStreak,
     ms: state.startedAt !== null && state.lastAt !== null ? state.lastAt - state.startedAt : 0,
     asked,
     missed: state.missed,

@@ -25,7 +25,7 @@ describe.skipIf(!onEmulator)('Firestore-regels', () => {
     await assertSucceeds(setDoc(doc(db, 'users/jan'), valid()));
     await assertSucceeds(setDoc(doc(db, 'users/jan'), { ...valid(), bestStage: 6 }));
     // Een echte ronde, met de cijfers per toets erbij
-    const played = applyRound(emptyProgress(), { lessonId: 1, chars: 4, errors: 1, ms: 2000, asked: { f: 2, j: 2 }, missed: { f: 1 } }, 1).progress;
+    const played = applyRound(emptyProgress(), { lessonId: 1, chars: 4, errors: 1, bestStreak: 0, ms: 2000, asked: { f: 2, j: 2 }, missed: { f: 1 } }, 1).progress;
     await assertSucceeds(setDoc(doc(db, 'users/jan'), { ...played, bijgewerkt: serverTimestamp() }));
     await assertSucceeds(setDoc(doc(db, 'users/jan'), { ...applyGame(played, 12), bijgewerkt: serverTimestamp() }));
     await assertSucceeds(getDoc(doc(db, 'users/jan')));

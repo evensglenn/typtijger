@@ -16,8 +16,15 @@ describe('typen', () => {
     s = r.state;
     expect(s.errors).toBe(2);
     expect(s.errorPositions).toEqual([0]);
-    expect(roundStats(s, 1)).toEqual({ lessonId: 1, chars: 2, errors: 2, ms: 2000, asked: { f: 1, j: 1 }, missed: { f: 2 } });
+    expect(roundStats(s, 1)).toEqual({ lessonId: 1, chars: 2, errors: 2, bestStreak: 2, ms: 2000, asked: { f: 1, j: 1 }, missed: { f: 2 } });
     expect(liveAccuracy(s)).toBe(50);
+  });
+
+  it('telt juiste aanslagen na elkaar, een fout begint opnieuw', () => {
+    let s = startTyping('fjfjf');
+    const streaks = [...'fjfxjf'].map((key, i) => (s = typeKey(s, key, i).state).streak);
+    expect(streaks).toEqual([1, 2, 3, 0, 1, 2]);
+    expect(s.bestStreak).toBe(3);
   });
 
   it('negeert toetsen na het einde', () => {

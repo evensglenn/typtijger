@@ -45,7 +45,6 @@ export function Results({
 }) {
   const lesson = getLesson(result.stats.lessonId);
   const stageUp = showTiger && result.stageAfter > result.stageBefore;
-  const seconds = Math.round(result.stats.ms / 1000);
   const missed = Object.entries(result.stats.missed).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   useEffect(() => {
@@ -89,7 +88,7 @@ export function Results({
       <div className="grid grid-cols-3 gap-3">
         <Stat label="Juist" value={`${result.accuracy}%`} />
         <Stat label="Woorden per minuut" value={String(Math.round(result.wpm))} />
-        <Stat label="Tijd" value={`${seconds} s`} />
+        <Stat label="Juist op rij" value={String(result.stats.bestStreak)} />
       </div>
 
       {result.isBestWpm && (

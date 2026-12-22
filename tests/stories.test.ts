@@ -28,7 +28,7 @@ describe('zinnen en verhaaltjes', () => {
   it('een verhaaltje staat los van de leerlijn en de tijger', () => {
     const story = STORIES[0];
     expect([getLesson(story.id).title, lessonLabel(story.id), nextLessonId(story.id)]).toEqual([story.title, 'Verhaaltje', null]);
-    const { progress } = applyRound(emptyProgress(), { lessonId: story.id, chars: 100, errors: 0, ms: 60000, asked: { a: 5 }, missed: {} }, 1);
+    const { progress } = applyRound(emptyProgress(), { lessonId: story.id, chars: 100, errors: 0, bestStreak: 0, ms: 60000, asked: { a: 5 }, missed: {} }, 1);
     expect(progress.lessons).toEqual({});
     expect(progress.recentRounds[0].lessonId).toBe(story.id);
   });

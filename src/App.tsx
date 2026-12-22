@@ -440,6 +440,7 @@ function PlayerScreens({
         text={screen.text}
         firstRound={screen.firstRound}
         sound={progress.settings.sound}
+        stage={shownStage(progress)}
         onFinish={finish}
         onQuit={quit}
       />

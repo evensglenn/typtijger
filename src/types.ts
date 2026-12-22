@@ -45,6 +45,8 @@ export interface RoundStats {
   lessonId: number;
   chars: number;
   errors: number;
+  /** Langste reeks juiste aanslagen na elkaar */
+  bestStreak: number;
   /** Tijd van de eerste tot de laatste aanslag */
   ms: number;
   /** Hoe vaak elk teken in de tekst stond */

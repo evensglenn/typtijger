@@ -12,16 +12,19 @@ export function Keyboard({
   highlightIds,
   flashId,
   showHighlight,
+  restIds = [],
 }: {
   /** Toetsen die nu nodig zijn (de toets zelf en eventueel Shift) */
   highlightIds: string[];
   /** Toets die net fout gedrukt werd */
   flashId: string | null;
   showHighlight: boolean;
+  /** Toetsen waar je vingers rusten, rustig gekleurd voor je begint */
+  restIds?: string[];
 }) {
   return (
     <div className="w-full max-w-3xl mx-auto select-none" aria-hidden="true">
-      <div className="flex flex-col gap-1 sm:gap-1.5 p-2 sm:p-3 rounded-2xl bg-stone-200/70 dark:bg-stone-800/70">
+      <div className="flex flex-col gap-1 sm:gap-1.5 p-2 sm:p-3 rounded-2xl bg-[#dfe8d6] dark:bg-[#18241c]">
         {KEYBOARD_ROWS.map((row, rowIndex) => {
           const used = row.reduce((sum, key) => sum + (key.width ?? 1), 0);
           const side = (ROW_UNITS - used) / 2;
@@ -40,7 +43,7 @@ export function Keyboard({
                     className={`
                       relative min-w-0 h-7 sm:h-10 rounded-md sm:rounded-lg flex items-center justify-center
                       font-mono text-[10px] sm:text-sm font-bold transition-colors duration-100
-                      ${isFlash ? 'bg-red-500 text-white' : isHighlighted ? `${colors.active} ring-2 ring-offset-1 ring-orange-400 dark:ring-offset-stone-900 animate-pulse` : `${base} text-stone-600 dark:text-stone-300`}
+                      ${isFlash ? 'bg-red-500 text-white' : isHighlighted ? `${colors.active} ring-2 ring-offset-1 ring-orange-400 dark:ring-offset-stone-900 animate-pulse` : restIds.includes(key.id) ? colors.active : `${base} text-stone-600 dark:text-stone-300`}
                     `}
                   >
                     <span className="truncate">{keyLabel(key)}</span>
