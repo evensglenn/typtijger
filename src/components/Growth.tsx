@@ -15,7 +15,7 @@ export function Growth({ rounds }: { rounds: RecentRound[] }) {
 
   return (
     <section>
-      <h3 className="text-sm font-bold uppercase tracking-wider text-stone-400 mb-3">Zo groei je</h3>
+      <h2 className="font-display text-xl font-bold mb-3">Zo groei je</h2>
       <div className="grid sm:grid-cols-2 gap-3">
         <LineChart
           title="Juist"

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   accuracyOf, applyRound, charFromKey, charKey, emptyProgress, isPassed, isUnlocked, lessonProgress, normalizeProgress,
-  practicedLetters, recommendedLesson, shownStage, starsFor, tigerStage, weakKeys, wpmOf, MAX_RECENT_ROUNDS,
+  practicedLetters, recommendedLesson, roundsToPass, shownStage, starsFor, tigerStage, weakKeys, wpmOf, MAX_RECENT_ROUNDS,
 } from '../src/progress';
 import type { LessonProgress, Progress, RoundStats } from '../src/types';
 
@@ -56,6 +56,13 @@ describe('lessen vrijspelen', () => {
     expect(isUnlocked(p, 101)).toBe(true);
     expect(isUnlocked(p, 4)).toBe(false);
     expect(recommendedLesson(p)).toBe(101);
+  });
+
+  it('zegt hoeveel goede rondes er nog nodig zijn', () => {
+    expect(roundsToPass(emptyProgress(), 1)).toBe(2);
+    expect(roundsToPass(withLessons({ '1': { roundsWithTwoStars: 1, roundsWithStar: 1 } }), 1)).toBe(1);
+    expect(roundsToPass(withLessons({ '1': { roundsWithStar: 3 } }), 1)).toBe(1);
+    expect(roundsToPass(withLessons({ '1': { roundsWithTwoStars: 5, roundsWithStar: 9 } }), 1)).toBe(0);
   });
 
   it('meldt een nieuw vrijgespeelde les één keer, na de tweede goede ronde', () => {

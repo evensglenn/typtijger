@@ -13,6 +13,7 @@ Een webapp waarmee kinderen stap voor stap blind leren typen op een Belgisch AZE
 - **Woordenregen:** een spel waarin je vallende woorden vangt door ze te typen, met enkel geoefende letters en op het tempo van het kind.
 - **10 verhaaltjes** om helemaal te typen, open samen met les 16.
 - **Zo groei je:** nauwkeurigheid en snelheid van de laatste 20 rondes in twee grafiekjes.
+- **Junglepad:** de lessen als een pad met de tijger op de huidige plek, en hoeveel goede rondes er nog nodig zijn. Drie tabs: Leren, Spelen en Ik. Wissen en verwijderen zitten achter een klein ouderslot.
 - **Schermtoetsenbord met vingerkleuren.** In de eerste ronde van een les licht de toets op; daarna pas na 3 seconden aarzelen, zodat je echt blind leert typen.
 - **Na een fout ga je pas verder met de juiste toets** (geen Backspace nodig).
 - **Sterren op nauwkeurigheid** (85%, 92%, 97%), snelheid als persoonlijk record per les. De volgende les gaat open na 2 rondes met ⭐⭐ of 4 rondes met ⭐.

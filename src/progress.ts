@@ -52,6 +52,12 @@ export function isPassed(progress: Progress, lessonId: number): boolean {
   return lp.roundsWithTwoStars >= ROUNDS_TO_PASS_WITH_TWO_STARS || lp.roundsWithStar >= ROUNDS_TO_PASS_WITH_ONE_STAR;
 }
 
+/** Hoeveel goede rondes (⭐⭐) er nog nodig zijn om deze les te halen */
+export function roundsToPass(progress: Progress, lessonId: number): number {
+  const lp = lessonProgress(progress, lessonId);
+  return Math.max(0, Math.min(ROUNDS_TO_PASS_WITH_TWO_STARS - lp.roundsWithTwoStars, ROUNDS_TO_PASS_WITH_ONE_STAR - lp.roundsWithStar));
+}
+
 /** De eerste les is altijd open; elke volgende les (of herhaling) pas als de vorige gehaald is */
 export function isUnlocked(progress: Progress, lessonId: number): boolean {
   const previous = previousLessonId(lessonId);
