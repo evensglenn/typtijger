@@ -12,6 +12,7 @@ import { Practice } from './screens/Practice';
 import { Results } from './screens/Results';
 import { FOCUS_LESSON, generateFocusText, generateText, nextLessonId, ROUND_LENGTHS } from './lessons';
 import { applyRound, emptyProgress, isUnlocked, lessonProgress, practicedLetters, weakKeys } from './progress';
+import { getStory } from './stories';
 import type { Progress, RoundResult, RoundStats } from './types';
 
 const APP_VERSION = __APP_VERSION__;
@@ -384,6 +385,13 @@ function PlayerScreens({
       focusKeys,
     });
   };
+
+  /** Een verhaaltje typ je altijd helemaal, wat de rondelengte ook is */
+  const startStory = (storyId: number) => {
+    const story = getStory(storyId);
+    if (!story) return;
+    setScreen({ name: 'practice', lessonId: story.id, text: story.text, firstRound: false, round: Date.now(), focusKeys: [] });
+  };
   const focusKeys = screen.name === 'practice' ? screen.focusKeys : [];
 
   const finish = useCallback(
@@ -420,7 +428,11 @@ function PlayerScreens({
         showTiger={!isGuest}
         sound={progress.settings.sound}
         canContinue={screen.canContinue}
-        onRetry={() => (lessonId === FOCUS_LESSON.id ? startFocus(screen.focusKeys) : startLesson(lessonId))}
+        onRetry={() => {
+          if (lessonId === FOCUS_LESSON.id) startFocus(screen.focusKeys);
+          else if (getStory(lessonId)) startStory(lessonId);
+          else startLesson(lessonId);
+        }}
         onNext={() => {
           const following = nextLessonId(lessonId);
           if (following !== null) startLesson(following);
@@ -437,6 +449,7 @@ function PlayerScreens({
       pending={pending}
       onStart={startLesson}
       onStartFocus={() => startFocus()}
+      onStartStory={startStory}
       onSettings={settings => save({ ...progress, settings })}
       onSwitch={onSwitch}
       onRemove={onRemove}

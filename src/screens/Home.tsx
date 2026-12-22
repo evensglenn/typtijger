@@ -1,11 +1,12 @@
 import { motion } from 'motion/react';
-import { ArrowLeftRight, CloudOff, Lock, Play, Repeat, RotateCcw, Target, Trash2, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, CloudOff, Lock, Play, Repeat, RotateCcw, Target, Trash2, Volume2, VolumeX } from 'lucide-react';
 import { PlayerAvatar, StripedCircle } from '../components/StripedCircle';
 import { Growth } from '../components/Growth';
 import { Stars } from '../components/Stars';
 import { Tiger } from '../components/Tiger';
-import { LESSONS, lessonLabel, ROUND_LENGTHS } from '../lessons';
+import { LESSONS, lessonLabel, ROUND_LENGTHS, STORIES_OPEN_WITH_LESSON } from '../lessons';
 import { isUnlocked, lessonProgress, practicedLetters, recommendedLesson, shownStage, TIGER_STAGES, totalStars, weakKeys } from '../progress';
+import { STORIES } from '../stories';
 import type { Progress, RoundLength } from '../types';
 import { UserRound } from 'lucide-react';
 
@@ -21,6 +22,7 @@ export function Home({
   pending,
   onStart,
   onStartFocus,
+  onStartStory,
   onSettings,
   onSwitch,
   onRemove,
@@ -32,6 +34,7 @@ export function Home({
   pending: boolean;
   onStart: (lessonId: number) => void;
   onStartFocus: () => void;
+  onStartStory: (storyId: number) => void;
   onSettings: (settings: Progress['settings']) => void;
   onSwitch: () => void;
   onRemove?: () => void;
@@ -155,6 +158,25 @@ export function Home({
           })}
         </div>
       </section>
+
+      {unlocked(STORIES_OPEN_WITH_LESSON) && (
+        <section>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-stone-400 mb-3">Verhaaltjes</h3>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {STORIES.map(story => (
+              <motion.button
+                key={story.id}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => onStartStory(story.id)}
+                className="text-left rounded-2xl p-3 bg-white hover:bg-orange-50 dark:bg-stone-900 dark:hover:bg-stone-800 shadow-sm transition-colors"
+              >
+                <BookOpen className="w-4 h-4 text-orange-500" />
+                <p className="font-display font-bold mt-1 leading-tight">{story.title}</p>
+              </motion.button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <Growth rounds={progress.recentRounds} />
 

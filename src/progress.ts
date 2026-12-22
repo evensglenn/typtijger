@@ -1,4 +1,4 @@
-import { FOCUS_LESSON, LESSONS, lettersUpTo, nextLessonId, previousLessonId } from './lessons';
+import { LESSONS, lessonIndex, lettersUpTo, nextLessonId, previousLessonId } from './lessons';
 import type { KeyCount, LessonProgress, Progress, RoundResult, RoundStats } from './types';
 
 export const MAX_RECENT_ROUNDS = 20;
@@ -175,12 +175,12 @@ export function applyRound(progress: Progress, stats: RoundStats, now: number): 
     keys[charKey(char)] = { asked, missed: stats.missed[char] ?? 0 };
   }
 
-  // De oefening op maat hoort niet bij de leerlijn: enkel de toetsen en de recente rondes tellen
-  const isFocus = stats.lessonId === FOCUS_LESSON.id;
+  // De oefening op maat en de verhaaltjes horen niet bij de leerlijn: enkel de toetsen en de recente rondes tellen
+  const isExtra = lessonIndex(stats.lessonId) < 0;
 
   const withRound: Progress = {
     ...progress,
-    lessons: isFocus ? progress.lessons : { ...progress.lessons, [String(stats.lessonId)]: updatedLesson },
+    lessons: isExtra ? progress.lessons : { ...progress.lessons, [String(stats.lessonId)]: updatedLesson },
     missedKeys,
     recentRounds: [{ lessonId: stats.lessonId, accuracy, wpm, stars, at: now, keys }, ...progress.recentRounds].slice(0, MAX_RECENT_ROUNDS),
   };
