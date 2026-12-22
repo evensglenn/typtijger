@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { deleteDoc, doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { emptyProgress } from '../src/progress';
+import { applyRound, emptyProgress } from '../src/progress';
 
 const onEmulator = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
 const valid = () => ({ ...emptyProgress(), bijgewerkt: serverTimestamp() });
@@ -24,6 +24,9 @@ describe.skipIf(!onEmulator)('Firestore-regels', () => {
     const db = env.authenticatedContext('jan').firestore();
     await assertSucceeds(setDoc(doc(db, 'users/jan'), valid()));
     await assertSucceeds(setDoc(doc(db, 'users/jan'), { ...valid(), bestStage: 6 }));
+    // Een echte ronde, met de cijfers per toets erbij
+    const played = applyRound(emptyProgress(), { lessonId: 1, chars: 4, errors: 1, ms: 2000, asked: { f: 2, j: 2 }, missed: { f: 1 } }, 1).progress;
+    await assertSucceeds(setDoc(doc(db, 'users/jan'), { ...played, bijgewerkt: serverTimestamp() }));
     await assertSucceeds(getDoc(doc(db, 'users/jan')));
     await assertSucceeds(deleteDoc(doc(db, 'users/jan')));
   });

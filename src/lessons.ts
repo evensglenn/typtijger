@@ -1,7 +1,7 @@
 import { WORDS, SENTENCES } from './words';
 import type { RoundLength } from './types';
 
-export type LessonKind = 'letters' | 'capitals' | 'punctuation' | 'sentences' | 'review';
+export type LessonKind = 'letters' | 'capitals' | 'punctuation' | 'sentences' | 'review' | 'focus';
 
 export interface Lesson {
   /** Vast nummer, ook de sleutel van de opgeslagen voortgang. Herhalingen hebben 101 tot 105. */
@@ -37,27 +37,37 @@ export const LESSONS: Lesson[] = [
   { id: 105, title: 'Grote herhaling', newKeys: [], kind: 'review', tip: 'Alles samen: letters, hoofdletters, komma en punt.' },
 ];
 
+/** Extra oefening op maat. Staat los van de leerlijn: geen sterren voor de tijger, niets om vrij te spelen. */
+export const FOCUS_LESSON: Lesson = {
+  id: 200,
+  title: 'Mijn moeilijke toetsen',
+  newKeys: [],
+  kind: 'focus',
+  tip: 'Deze ronde is speciaal voor jou, met de toetsen die nog wat lastig zijn. Neem rustig je tijd.',
+};
+
 export const ROUND_LENGTHS: Record<RoundLength, { label: string; chars: number }> = {
   kort: { label: 'Kort', chars: 40 },
   normaal: { label: 'Normaal', chars: 80 },
   lang: { label: 'Lang', chars: 150 },
 };
 
-export const getLesson = (id: number) => LESSONS.find(lesson => lesson.id === id) ?? LESSONS[0];
+export const getLesson = (id: number) => id === FOCUS_LESSON.id ? FOCUS_LESSON : LESSONS.find(lesson => lesson.id === id) ?? LESSONS[0];
 
 /** Plaats in de leerlijn (de nummers zelf liggen vast en zijn niet doorlopend) */
 export const lessonIndex = (id: number) => LESSONS.findIndex(lesson => lesson.id === id);
 
-/** De les die na deze komt, of null aan het einde */
-export const nextLessonId = (id: number): number | null => LESSONS[lessonIndex(id) + 1]?.id ?? null;
+/** De les die na deze komt, of null aan het einde (en bij de oefening op maat) */
+export const nextLessonId = (id: number): number | null => (lessonIndex(id) < 0 ? null : LESSONS[lessonIndex(id) + 1]?.id ?? null);
 
 /** De les ervoor, of null voor de eerste */
 export const previousLessonId = (id: number): number | null => (lessonIndex(id) > 0 ? LESSONS[lessonIndex(id) - 1].id : null);
 
 export const isReview = (id: number) => getLesson(id).kind === 'review';
 
-/** "Les 7" of "Herhaling 2" */
-export const lessonLabel = (id: number) => (isReview(id) ? getLesson(id).title : `Les ${id}`);
+/** "Les 7", "Herhaling 2" of "Extra oefenen" */
+export const lessonLabel = (id: number) =>
+  id === FOCUS_LESSON.id ? 'Extra oefenen' : isReview(id) ? getLesson(id).title : `Les ${id}`;
 
 /** Alle letters die je kent na deze les */
 export function lettersUpTo(lessonId: number): string[] {
@@ -106,6 +116,26 @@ function sentence(pickWord: (previous: string | undefined) => string): string {
   }
   words[count - 1] += '.';
   return words.join(' ');
+}
+
+/**
+ * Oefentekst op maat: elk stukje bevat om de beurt een van de moeilijke toetsen (`focus`).
+ * `known`: de letters die het kind al leerde, andere komen niet voor.
+ */
+export function generateFocusText(targetChars: number, focus: string[], known: string[]): string {
+  const words = wordsFor(known);
+  const parts: string[] = [];
+  while (parts.join(' ').length < targetChars) {
+    const key = focus[parts.length % focus.length];
+    const withKey = words.filter(word => word.includes(key));
+    if (withKey.length >= 3 && Math.random() < 0.75) {
+      parts.push(pickNext(withKey, parts[parts.length - 1]));
+    } else {
+      const chunk = drillChunk(known, [key]);
+      parts.push(chunk.includes(key) ? chunk : key + chunk);
+    }
+  }
+  return parts.join(' ');
 }
 
 /**

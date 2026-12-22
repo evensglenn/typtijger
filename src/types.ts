@@ -11,6 +11,12 @@ export interface LessonProgress {
   roundsWithTwoStars: number;
 }
 
+/** Hoe vaak een toets gevraagd werd en hoeveel keer dat misliep */
+export interface KeyCount {
+  asked: number;
+  missed: number;
+}
+
 export interface RecentRound {
   lessonId: number;
   accuracy: number;
@@ -18,13 +24,15 @@ export interface RecentRound {
   stars: number;
   /** Tijdstip in milliseconden */
   at: number;
+  /** Cijfers per toets, met de tekencode als sleutel (ontbreekt bij rondes van vóór v1.2.1) */
+  keys?: Record<string, KeyCount>;
 }
 
 /** Alles wat per kind in Firestore staat (document users/{uid}) */
 export interface Progress {
   lessons: Record<string, LessonProgress>;
   settings: { roundLength: RoundLength; sound: boolean };
-  /** Aantal fouten per gevraagd teken, met de tekencode als sleutel */
+  /** Alle fouten ooit per teken, met de tekencode als sleutel. Enkel nog gebruikt zolang geen enkele recente ronde `keys` heeft. */
   missedKeys: Record<string, number>;
   recentRounds: RecentRound[];
   /** Hoogste tijgerfase ooit bereikt: de tijger krimpt nooit */
@@ -37,6 +45,8 @@ export interface RoundStats {
   errors: number;
   /** Tijd van de eerste tot de laatste aanslag */
   ms: number;
+  /** Hoe vaak elk teken in de tekst stond */
+  asked: Record<string, number>;
   /** Fouten per gevraagd teken */
   missed: Record<string, number>;
 }

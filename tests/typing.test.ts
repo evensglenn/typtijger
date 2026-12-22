@@ -16,7 +16,7 @@ describe('typen', () => {
     s = r.state;
     expect(s.errors).toBe(2);
     expect(s.errorPositions).toEqual([0]);
-    expect(roundStats(s, 1)).toEqual({ lessonId: 1, chars: 2, errors: 2, ms: 2000, missed: { f: 2 } });
+    expect(roundStats(s, 1)).toEqual({ lessonId: 1, chars: 2, errors: 2, ms: 2000, asked: { f: 1, j: 1 }, missed: { f: 2 } });
     expect(liveAccuracy(s)).toBe(50);
   });
 

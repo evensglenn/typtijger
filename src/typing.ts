@@ -53,11 +53,14 @@ export function typeKey(state: TypingState, key: string, now: number): { state: 
 }
 
 export function roundStats(state: TypingState, lessonId: number): RoundStats {
+  const asked: Record<string, number> = {};
+  for (const char of state.text) asked[char] = (asked[char] ?? 0) + 1;
   return {
     lessonId,
     chars: state.text.length,
     errors: state.errors,
     ms: state.startedAt !== null && state.lastAt !== null ? state.lastAt - state.startedAt : 0,
+    asked,
     missed: state.missed,
   };
 }

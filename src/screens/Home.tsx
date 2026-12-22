@@ -1,10 +1,11 @@
 import { motion } from 'motion/react';
-import { ArrowLeftRight, CloudOff, Lock, Play, Repeat, RotateCcw, Trash2, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeftRight, CloudOff, Lock, Play, Repeat, RotateCcw, Target, Trash2, Volume2, VolumeX } from 'lucide-react';
 import { PlayerAvatar, StripedCircle } from '../components/StripedCircle';
+import { Growth } from '../components/Growth';
 import { Stars } from '../components/Stars';
 import { Tiger } from '../components/Tiger';
 import { LESSONS, lessonLabel, ROUND_LENGTHS } from '../lessons';
-import { isUnlocked, lessonProgress, recommendedLesson, shownStage, TIGER_STAGES, totalStars } from '../progress';
+import { isUnlocked, lessonProgress, practicedLetters, recommendedLesson, shownStage, TIGER_STAGES, totalStars, weakKeys } from '../progress';
 import type { Progress, RoundLength } from '../types';
 import { UserRound } from 'lucide-react';
 
@@ -19,6 +20,7 @@ export function Home({
   progress,
   pending,
   onStart,
+  onStartFocus,
   onSettings,
   onSwitch,
   onRemove,
@@ -29,6 +31,7 @@ export function Home({
   /** Wijzigingen nog niet online opgeslagen */
   pending: boolean;
   onStart: (lessonId: number) => void;
+  onStartFocus: () => void;
   onSettings: (settings: Progress['settings']) => void;
   onSwitch: () => void;
   onRemove?: () => void;
@@ -40,6 +43,9 @@ export function Home({
   const nextStage = TIGER_STAGES[stage + 1];
   const recommended = isGuest ? 1 : recommendedLesson(progress);
   const unlocked = (id: number) => isGuest || isUnlocked(progress, id);
+
+  const known = practicedLetters(progress);
+  const hardKeys = weakKeys(progress).filter(key => known.includes(key));
 
   return (
     <div className="space-y-6">
@@ -93,6 +99,27 @@ export function Home({
         </motion.button>
       </section>
 
+      {hardKeys.length > 0 && (
+        <motion.button
+          whileTap={{ scale: 0.98 }}
+          onClick={onStartFocus}
+          className="w-full flex flex-wrap items-center gap-x-4 gap-y-3 text-left rounded-3xl p-5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30 dark:hover:bg-amber-950/50 shadow-sm transition-colors"
+        >
+          <Target className="w-8 h-8 shrink-0 text-orange-500" />
+          <span className="flex-1 min-w-40">
+            <span className="block font-display text-lg font-bold">Mijn moeilijke toetsen</span>
+            <span className="block text-sm text-stone-600 dark:text-stone-300">Een extra ronde, speciaal voor jou</span>
+          </span>
+          <span className="flex gap-2">
+            {hardKeys.map(key => (
+              <kbd key={key} className="w-10 h-10 flex items-center justify-center rounded-lg border-b-4 border-stone-300 bg-white font-mono text-lg font-bold dark:border-stone-950 dark:bg-stone-700">
+                {key.toUpperCase()}
+              </kbd>
+            ))}
+          </span>
+        </motion.button>
+      )}
+
       <section>
         <h3 className="text-sm font-bold uppercase tracking-wider text-stone-400 mb-3">Lessen</h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -128,6 +155,8 @@ export function Home({
           })}
         </div>
       </section>
+
+      <Growth rounds={progress.recentRounds} />
 
       <section className="glass rounded-3xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
