@@ -1,7 +1,8 @@
 import { WORDS, SENTENCES } from './words';
+import { getStory } from './stories';
 import type { RoundLength } from './types';
 
-export type LessonKind = 'letters' | 'capitals' | 'punctuation' | 'sentences' | 'review' | 'focus';
+export type LessonKind = 'letters' | 'capitals' | 'punctuation' | 'sentences' | 'review' | 'focus' | 'story';
 
 export interface Lesson {
   /** Vast nummer, ook de sleutel van de opgeslagen voortgang. Herhalingen hebben 101 tot 105. */
@@ -52,12 +53,22 @@ export const ROUND_LENGTHS: Record<RoundLength, { label: string; chars: number }
   lang: { label: 'Lang', chars: 150 },
 };
 
-export const getLesson = (id: number) => id === FOCUS_LESSON.id ? FOCUS_LESSON : LESSONS.find(lesson => lesson.id === id) ?? LESSONS[0];
+/** Een verhaaltje oefent als een gewone ronde, maar staat net als de oefening op maat los van de leerlijn */
+function storyLesson(id: number): Lesson | undefined {
+  const story = getStory(id);
+  return story && { id, title: story.title, newKeys: [], kind: 'story', tip: 'Typ het hele verhaaltje. Lees goed mee!' };
+}
+
+export const getLesson = (id: number): Lesson =>
+  id === FOCUS_LESSON.id ? FOCUS_LESSON : LESSONS.find(lesson => lesson.id === id) ?? storyLesson(id) ?? LESSONS[0];
+
+/** Verhaaltjes gebruiken alle letters, hoofdletters, komma en punt: ze gaan open samen met deze les */
+export const STORIES_OPEN_WITH_LESSON = 16;
 
 /** Plaats in de leerlijn (de nummers zelf liggen vast en zijn niet doorlopend) */
 export const lessonIndex = (id: number) => LESSONS.findIndex(lesson => lesson.id === id);
 
-/** De les die na deze komt, of null aan het einde (en bij de oefening op maat) */
+/** De les die na deze komt, of null aan het einde (en bij oefeningen buiten de leerlijn) */
 export const nextLessonId = (id: number): number | null => (lessonIndex(id) < 0 ? null : LESSONS[lessonIndex(id) + 1]?.id ?? null);
 
 /** De les ervoor, of null voor de eerste */
@@ -65,9 +76,9 @@ export const previousLessonId = (id: number): number | null => (lessonIndex(id) 
 
 export const isReview = (id: number) => getLesson(id).kind === 'review';
 
-/** "Les 7", "Herhaling 2" of "Extra oefenen" */
+/** "Les 7", "Herhaling 2", "Extra oefenen" of "Verhaaltje" */
 export const lessonLabel = (id: number) =>
-  id === FOCUS_LESSON.id ? 'Extra oefenen' : isReview(id) ? getLesson(id).title : `Les ${id}`;
+  id === FOCUS_LESSON.id ? 'Extra oefenen' : getStory(id) ? 'Verhaaltje' : isReview(id) ? getLesson(id).title : `Les ${id}`;
 
 /** Alle letters die je kent na deze les */
 export function lettersUpTo(lessonId: number): string[] {
