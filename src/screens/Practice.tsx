@@ -4,7 +4,7 @@ import { AlertTriangle, Keyboard as KeyboardIcon, X } from 'lucide-react';
 import { Hands } from '../components/Hands';
 import { Keyboard } from '../components/Keyboard';
 import { Tiger } from '../components/Tiger';
-import { FINGER_NAMES, FINGER_ORDER, HOME_ROW, keyName, looksLikeQwerty, strokeFor } from '../keyboard';
+import { FINGER_NAMES, FINGER_ORDER, HOME_ROW, KEYBOARD_ROWS, keyName, looksLikeQwerty, strokeFor } from '../keyboard';
 import { getLesson, lessonLabel } from '../lessons';
 import { sounds } from '../sound';
 import { isDone, liveAccuracy, roundStats, startTyping, typeKey, type TypingState } from '../typing';
@@ -26,6 +26,7 @@ export function Practice({
   sound,
   stage,
   outfit,
+  ghostWpm,
   onFinish,
   onQuit,
 }: {
@@ -37,6 +38,8 @@ export function Practice({
   /** Fase van de tijger die meeloopt */
   stage: number;
   outfit: string;
+  /** Race: snelheid van de grijze tijger, die start bij de eerste toets */
+  ghostWpm?: number;
   onFinish: (stats: RoundStats) => void;
   onQuit: () => void;
 }) {
@@ -138,6 +141,7 @@ export function Practice({
 
   const finger = stroke ? FINGER_NAMES[stroke.key.finger] : null;
   const shiftFinger = stroke?.shiftKey ? FINGER_NAMES[stroke.shiftKey.finger] : null;
+  const topRow = KEYBOARD_ROWS[0].some(key => text.includes(key.base || '\0') || text.includes(key.shift ?? '\0'));
   const cheers = Math.floor(typing.streak / STREAK_STEP);
   const progressPercent = Math.round((typing.pos / text.length) * 100);
 
@@ -154,6 +158,16 @@ export function Practice({
             <div className="absolute inset-x-0 bottom-1 h-2.5 rounded-full bg-emerald-900/10 dark:bg-white/10 overflow-hidden">
               <motion.div className="h-full bg-amber-400" initial={false} animate={{ width: `${progressPercent}%` }} transition={{ duration: 0.2 }} />
             </div>
+            {ghostWpm !== undefined && (
+              <motion.div
+                className="absolute bottom-0 -ml-5 grayscale opacity-50"
+                initial={false}
+                animate={{ left: typing.startedAt !== null ? '100%' : '0%' }}
+                transition={{ duration: text.length / 5 / ghostWpm * 60, ease: 'linear' }}
+              >
+                <Tiger stage={stage} className="w-10 h-10" />
+              </motion.div>
+            )}
             <motion.div className="absolute bottom-0 -ml-5" initial={false} animate={{ left: `${progressPercent}%` }} transition={{ duration: 0.2 }}>
               <motion.div key={cheers} animate={cheers > 0 ? { y: [0, -10, 0] } : undefined} transition={{ duration: 0.35 }}>
                 <Tiger stage={stage} outfit={outfit} className="w-10 h-10" />
@@ -272,6 +286,7 @@ export function Practice({
         highlightIds={stroke ? [stroke.key.id, ...(stroke.shiftKey ? [stroke.shiftKey.id] : [])] : []}
         flashId={flashId}
         showHighlight={started && showHighlight}
+        topRow={topRow}
         restIds={started ? [] : [...HOME_ROW, 'space']}
       />
 

@@ -1,6 +1,6 @@
-import { LESSONS, lessonIndex, lettersUpTo, nextLessonId, previousLessonId } from './lessons';
+import { LESSONS, lessonIndex, lettersUpTo, nextLessonId, previousLessonId, RACE_LESSON } from './lessons';
 import { countRound } from './motivation';
-import type { KeyCount, LessonProgress, Progress, RoundResult, RoundStats } from './types';
+import type { KeyCount, LessonProgress, Progress, RaceResult, RoundResult, RoundStats } from './types';
 
 export const MAX_RECENT_ROUNDS = 20;
 
@@ -128,7 +128,8 @@ export function practicedLetters(progress: Progress): string[] {
 export const totalStars = (progress: Progress) =>
   Object.values(progress.lessons).reduce((sum, lesson) => sum + (lesson?.stars ?? 0), 0);
 
-// 21 lessen x 3 sterren = 63. De kroon (55) en het goud (63) vragen ook de laatste lessen.
+// De eerste 21 lessen x 3 sterren = 63, dus goud. De lessen van v1.2.8 geven nog 15 extra sterren,
+// maar de drempels bleven gelijk: zo komt goud niet plots verder weg te liggen.
 export const TIGER_STAGES = [
   { minStars: 0, name: 'Pasgeboren welpje' },
   { minStars: 3, name: 'Nieuwsgierig welpje' },
@@ -230,6 +231,22 @@ export function applyGame(progress: Progress, caught: number): Progress {
   const before = lessonProgress(progress, GAME_ID);
   const updated: LessonProgress = { ...before, rounds: before.rounds + 1, bestScore: Math.max(before.bestScore ?? 0, caught) };
   return { ...progress, lessons: { ...progress.lessons, [String(GAME_ID)]: updated } };
+}
+
+/** Snelheidsrecord van de race, bewaard zoals dat van Woordenregen. 0 = nog nooit geracet. */
+export const raceBest = (progress: Progress) => lessonProgress(progress, RACE_LESSON.id).bestWpm;
+
+/** De tegenstander: je eigen record, of bij de eerste race je gewone snelheid */
+export const raceOpponent = (progress: Progress) => Math.max(3, raceBest(progress) || typicalWpm(progress));
+
+export function applyRace(progress: Progress, stats: RoundStats): { progress: Progress; result: RaceResult } {
+  const before = lessonProgress(progress, RACE_LESSON.id);
+  const wpm = wpmOf(stats.chars, stats.ms);
+  const updated: LessonProgress = { ...before, rounds: before.rounds + 1, bestWpm: Math.max(before.bestWpm, wpm) };
+  return {
+    progress: { ...progress, lessons: { ...progress.lessons, [String(RACE_LESSON.id)]: updated } },
+    result: { wpm, opponent: raceOpponent(progress), won: wpm > raceOpponent(progress), firstRace: before.rounds === 0, errors: stats.errors },
+  };
 }
 
 /** Gewone snelheid van het kind nu: de middelste van de laatste 5 rondes */

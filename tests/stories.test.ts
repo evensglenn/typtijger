@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getLesson, LESSONS, lessonLabel, nextLessonId } from '../src/lessons';
 import { applyRound, emptyProgress } from '../src/progress';
-import { STORIES } from '../src/stories';
+import { JOKES, STORIES } from '../src/stories';
 import { SENTENCES } from '../src/words';
 
 describe('zinnen en verhaaltjes', () => {
@@ -12,10 +12,16 @@ describe('zinnen en verhaaltjes', () => {
     }
   });
 
+  it('mopjes gebruiken ook ? en !, maar geen andere tekens', () => {
+    for (const joke of JOKES) expect(joke.text).toMatch(/^[A-Z][A-Za-z ,.?!]*[.!]$/);
+    expect(lessonLabel(JOKES[0].id)).toBe('Mopje');
+  });
+
   it('komen niet dubbel voor', () => {
     expect(new Set(SENTENCES).size).toBe(SENTENCES.length);
-    expect(new Set(STORIES.map(story => story.id)).size).toBe(STORIES.length);
-    expect(STORIES.some(story => LESSONS.some(lesson => lesson.id === story.id))).toBe(false);
+    const all = [...STORIES, ...JOKES];
+    expect(new Set(all.map(story => story.id)).size).toBe(all.length);
+    expect(all.some(story => LESSONS.some(lesson => lesson.id === story.id))).toBe(false);
   });
 
   it('een verhaaltje blijft kort genoeg voor één ronde', () => {

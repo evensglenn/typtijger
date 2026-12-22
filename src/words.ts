@@ -40,6 +40,15 @@ quiz
 appel ballon banaan bezem boter cadeau dokter emmer fiets ezel gitaar haring hamer heks
 jager kabouter kameel kasteel kikker koning konijn lepel liedje meeuw molen paard pinda
 pizza potlood raket ridder robot schaap school slang snoep spinnen taart tafel tekening
+aarde adem anker avond baard bakker beker berenpoot bever blauw blok bocht boter bril broek broer buur
+dans deken dekbed diep dolfijn draak droom druif drop duif eend eiland eten feestje fluister fopneus gebak
+geheim geluk giraf goochelaar grap groente grot haan handdoek helikopter hemel herder huisje iglo insect
+jungle kaars kaart kamer kano kapitein ketel kever klimop knoop knuffel koffer komkommer korst krokodil kroon kruimel
+ladder lepel letter lijst limonade luipaard maand magneet masker melk monster morgen motor muts muziek
+nacht nagel noten olifant onweer oorbel oven paleis papegaai paraplu park pauw piano piraat plank planeet plein poes poort
+rivier rugzak schat schatkist schip schommel sjaal slee sneeuw spiegel spook spoor sprong step strand strik stuur
+tand tante tas telefoon toren tovenaar trap trommel tuinman vakantie varken veer veter viool vleugel voetbal vriendin
+wagen wandelen wekker wesp wieg wortel zadel zaklamp zebra zeester zeil zingen zolder zwaard zwembad
 tijger toverstaf vlinder vork winter zomer lente herfst zebra
 `
   .split(/\s+/)
@@ -127,4 +136,33 @@ export const SENTENCES = [
   'De juf fluit, en de speeltijd is voorbij.',
   'Wij planten zaadjes in een pot met aarde.',
   'De dino is al heel lang uitgestorven.',
+];
+
+/** Vragen en uitroepen (les 17) */
+export const QUESTIONS = [
+  'Waar is mijn schoen?', 'Kijk, een regenboog!', 'Wie wil er een koekje?', 'Pas op voor de plas!', 'Hoe laat is het?',
+  'Wat een grote hond!', 'Mag ik mee spelen?', 'Hoera, het is vakantie!', 'Waarom is de lucht blauw?', 'Kom snel naar buiten!',
+  'Heb jij een huisdier?', 'Ik heb gewonnen!', 'Wie klopt daar op de deur?', 'Stop, de taart valt om!', 'Zie jij die vogel?',
+  'Joepie, het sneeuwt!', 'Wat eten we vandaag?', 'Au, dat was mijn teen!', 'Slaapt de poes nog?', 'Goed gedaan!',
+  'Kan een olifant zwemmen?', 'Help, een spin!', 'Waar woont de draak?', 'Wat ben jij snel!', 'Hoeveel poten heeft een kever?',
+];
+
+/** Woorden met é of è (les 18). De ë vraagt een dode toets, die kan een ronde niet volgen. */
+export const ACCENT_WORDS = [
+  'één', 'café', 'hé', 'privé', 'saté', 'logé', 'logés', 'cafés', 'comité', 'coupé',
+  'hè', 'scène', 'crème', 'carrière', 'barrière', 'première', 'volière', 'crèche', 'bèta',
+];
+
+/** Om te tellen in de cijferlessen (19 en 20) */
+export const PLURALS = [
+  'tijgers', 'apen', 'bomen', 'boeken', 'ballen', 'vissen', 'sokken', 'knikkers', 'sterren', 'bananen', 'slangen', 'kikkers',
+  'vogels', 'fietsen', 'koeken', 'muizen', 'robots', 'draken', 'eieren', 'potloden',
+];
+
+/** Alles door elkaar, voor de meesterproef (herhaling 106) */
+export const MIXED_SENTENCES = [
+  'Heb jij 24 knikkers?', 'Er zijn 7 dagen in een week.', 'In het café staan 15 stoelen.', 'Hé, wacht op mij!',
+  'Een spin heeft 8 poten.', 'Ik zag één tijger en 36 apen!', 'Wil jij crème op je taart?', 'Mijn opa is 70 jaar.',
+  'Hè, is het al 9 uur?', 'De volière heeft 48 vogels.', 'Een jaar telt 365 dagen.', 'Wie eet er 10 pannenkoeken?',
+  'Onze logé slaapt op zolder.', 'Bus 52 komt om 16 uur.', 'Wauw, jij kent alle toetsen!', 'De film begint met één grote scène.',
 ];

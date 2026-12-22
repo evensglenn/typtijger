@@ -1,11 +1,11 @@
-import { WORDS, SENTENCES } from './words';
+import { ACCENT_WORDS, MIXED_SENTENCES, PLURALS, QUESTIONS, SENTENCES, WORDS } from './words';
 import { getStory } from './stories';
 import type { RoundLength } from './types';
 
-export type LessonKind = 'letters' | 'capitals' | 'punctuation' | 'sentences' | 'review' | 'focus' | 'story';
+export type LessonKind = 'letters' | 'capitals' | 'punctuation' | 'sentences' | 'review' | 'focus' | 'story' | 'questions' | 'accents' | 'numbers' | 'race';
 
 export interface Lesson {
-  /** Vast nummer, ook de sleutel van de opgeslagen voortgang. Herhalingen hebben 101 tot 105. */
+  /** Vast nummer, ook de sleutel van de opgeslagen voortgang. Herhalingen hebben 101 tot 106. */
   id: number;
   title: string;
   /** Nieuwe toetsen in deze les */
@@ -36,6 +36,12 @@ export const LESSONS: Lesson[] = [
   { id: 15, title: 'Komma en punt', newKeys: [',', '.'], kind: 'punctuation', tip: 'De komma typ je met je rechterwijsvinger. Voor de punt houd je Shift in en druk je ; met je middelvinger.' },
   { id: 16, title: 'Zinnen typen', newKeys: [], kind: 'sentences', tip: 'Typ echte zinnen. Kijk niet naar je handen, je vingers weten de weg!' },
   { id: 105, title: 'Grote herhaling', newKeys: [], kind: 'review', tip: 'Alles samen: letters, hoofdletters, komma en punt.' },
+  // Extra stuk van het pad (v1.2.8), voor wie alle letters kent. De bovenste rij volgt een Belgisch Apple-toetsenbord.
+  { id: 17, title: '? en !', newKeys: ['?', '!'], kind: 'questions', tip: 'Voor ? houd je Shift in en druk je de komma. De ! staat op de bovenste rij, voor je rechtermiddelvinger.' },
+  { id: 18, title: 'é en è', newKeys: ['é', 'è'], kind: 'accents', tip: 'De é is voor je linkerringvinger, de è voor je rechterwijsvinger. Allebei helemaal bovenaan.' },
+  { id: 19, title: 'Cijfers 1 tot 5', newKeys: ['1', '2', '3', '4', '5'], kind: 'numbers', tip: 'Voor een cijfer houd je Shift in met je rechterpink en druk je de toets op de bovenste rij.' },
+  { id: 20, title: 'Cijfers 6 tot 0', newKeys: ['6', '7', '8', '9', '0'], kind: 'numbers', tip: 'Deze cijfers typ je met je rechterhand. Je linkerpink houdt Shift in.' },
+  { id: 106, title: 'Meesterproef', newKeys: [], kind: 'review', tip: 'Alles wat je kent: letters, leestekens, accenten en cijfers. Jij kunt dit!' },
 ];
 
 /** Extra oefening op maat. Staat los van de leerlijn: geen sterren voor de tijger, niets om vrij te spelen. */
@@ -47,6 +53,15 @@ export const FOCUS_LESSON: Lesson = {
   tip: 'Deze ronde is speciaal voor jou, met de toetsen die nog wat lastig zijn. Neem rustig je tijd.',
 };
 
+/** Spel op snelheid, ook buiten de leerlijn. Het nummer is de sleutel van het record. */
+export const RACE_LESSON: Lesson = {
+  id: 401,
+  title: 'Race',
+  newKeys: [],
+  kind: 'race',
+  tip: 'De grijze tijger loopt zo snel als jouw record. Een fout kost tijd, dus typ juist!',
+};
+
 export const ROUND_LENGTHS: Record<RoundLength, { label: string; chars: number }> = {
   kort: { label: 'Kort', chars: 40 },
   normaal: { label: 'Normaal', chars: 80 },
@@ -56,14 +71,16 @@ export const ROUND_LENGTHS: Record<RoundLength, { label: string; chars: number }
 /** Een verhaaltje oefent als een gewone ronde, maar staat net als de oefening op maat los van de leerlijn */
 function storyLesson(id: number): Lesson | undefined {
   const story = getStory(id);
-  return story && { id, title: story.title, newKeys: [], kind: 'story', tip: 'Typ het hele verhaaltje. Lees goed mee!' };
+  return story && { id, title: story.title, newKeys: [], kind: 'story', tip: story.joke ? 'Typ het mopje, en vertel het daarna aan iemand.' : 'Typ het hele verhaaltje. Lees goed mee!' };
 }
 
 export const getLesson = (id: number): Lesson =>
-  id === FOCUS_LESSON.id ? FOCUS_LESSON : LESSONS.find(lesson => lesson.id === id) ?? storyLesson(id) ?? LESSONS[0];
+  id === FOCUS_LESSON.id ? FOCUS_LESSON : id === RACE_LESSON.id ? RACE_LESSON : LESSONS.find(lesson => lesson.id === id) ?? storyLesson(id) ?? LESSONS[0];
 
 /** Verhaaltjes gebruiken alle letters, hoofdletters, komma en punt: ze gaan open samen met deze les */
 export const STORIES_OPEN_WITH_LESSON = 16;
+/** In mopjes staan vraagtekens en uitroeptekens: eerst les 17 halen */
+export const JOKES_OPEN_WITH_LESSON = 18;
 
 /** Plaats in de leerlijn (de nummers zelf liggen vast en zijn niet doorlopend) */
 export const lessonIndex = (id: number) => LESSONS.findIndex(lesson => lesson.id === id);
@@ -76,9 +93,9 @@ export const previousLessonId = (id: number): number | null => (lessonIndex(id) 
 
 export const isReview = (id: number) => getLesson(id).kind === 'review';
 
-/** "Les 7", "Herhaling 2", "Extra oefenen" of "Verhaaltje" */
+/** "Les 7", "Herhaling 2", "Extra oefenen", "Spel", "Verhaaltje" of "Mopje" */
 export const lessonLabel = (id: number) =>
-  id === FOCUS_LESSON.id ? 'Extra oefenen' : getStory(id) ? 'Verhaaltje' : isReview(id) ? getLesson(id).title : `Les ${id}`;
+  id === FOCUS_LESSON.id ? 'Extra oefenen' : id === RACE_LESSON.id ? 'Spel' : getStory(id) ? (getStory(id)!.joke ? 'Mopje' : 'Verhaaltje') : isReview(id) ? getLesson(id).title : `Les ${id}`;
 
 /** Alle letters die je kent na deze les */
 export function lettersUpTo(lessonId: number): string[] {
@@ -86,6 +103,10 @@ export function lettersUpTo(lessonId: number): string[] {
     .filter(lesson => lesson.kind === 'letters')
     .flatMap(lesson => lesson.newKeys);
 }
+
+/** De twee herhalingen met zinnen in de plaats van losse woorden */
+const BIG_REVIEW_ID = 105;
+const MASTER_REVIEW_ID = 106;
 
 const pick = <T>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
 
@@ -149,6 +170,22 @@ export function generateFocusText(targetChars: number, focus: string[], known: s
   return parts.join(' ');
 }
 
+/** Een getal met dit cijfer erin. Nooit een 0 vooraan, en nooit "1 tijgers". */
+function numberWith(digit: string, known: string[]): string {
+  if (digit === '0') return pick(known.filter(d => d !== '0')) + '0';
+  if (digit === '1' || Math.random() < 0.4) return digit + pick(known);
+  return digit;
+}
+
+/** Losse woorden om te racen, of null als er met deze letters nog te weinig woorden zijn */
+export function raceText(known: string[], targetChars = 60): string | null {
+  const words = wordsFor(known).filter(word => word.length > 1);
+  if (words.length < 20) return null;
+  const parts: string[] = [];
+  while (parts.join(' ').length < targetChars) parts.push(pickNext(words, parts[parts.length - 1]));
+  return parts.join(' ');
+}
+
 /**
  * Maak een nieuwe oefentekst voor deze les van ongeveer `targetChars` tekens.
  * `weakKeys`: toetsen die dit kind vaak mist; herhalingen laten die extra terugkomen.
@@ -160,13 +197,24 @@ export function generateText(lessonId: number, targetChars: number, weakKeys: st
   const parts: string[] = [];
   const length = () => parts.join(' ').length;
 
+  /** Zinnen uit een lijst, geen twee keer dezelfde */
+  const fromPool = (sentences: string[]) => {
+    const pool = [...sentences];
+    while (length() < targetChars && pool.length > 0) {
+      parts.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+    return parts.join(' ');
+  };
+
+  if (lessonId === MASTER_REVIEW_ID) return fromPool(MIXED_SENTENCES);
+
   if (lesson.kind === 'review') {
     const weak = [...new Set(weakKeys.map(key => key.toLowerCase()))].filter(key => known.includes(key));
     const weakWords = allWords.filter(word => weak.some(char => word.includes(char)));
     const pickWord = (previous: string | undefined) =>
       pickNext(weakWords.length >= 3 && Math.random() < 0.5 ? weakWords : allWords, previous);
 
-    if (known.length === 26 && lessonIndex(lessonId) === LESSONS.length - 1) {
+    if (lessonId === BIG_REVIEW_ID) {
       // Grote herhaling: ook hoofdletters, komma en punt
       while (length() < targetChars) parts.push(sentence(pickWord));
       return parts.join(' ');
@@ -177,10 +225,24 @@ export function generateText(lessonId: number, targetChars: number, weakKeys: st
     return parts.join(' ');
   }
 
-  if (lesson.kind === 'sentences') {
-    const pool = [...SENTENCES];
-    while (length() < targetChars && pool.length > 0) {
-      parts.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  if (lesson.kind === 'sentences') return fromPool(SENTENCES);
+  if (lesson.kind === 'questions') return fromPool(QUESTIONS);
+
+  if (lesson.kind === 'accents') {
+    // Om de beurt é en è, want woorden met è zijn zeldzamer
+    while (length() < targetChars) {
+      const key = lesson.newKeys[parts.length % 2];
+      const withKey = ACCENT_WORDS.filter(word => word.includes(key));
+      parts.push(pickNext(withKey, parts[parts.length - 2]));
+    }
+    return parts.join(' ');
+  }
+
+  if (lesson.kind === 'numbers') {
+    const digits = LESSONS.slice(0, lessonIndex(lessonId) + 1).filter(l => l.kind === 'numbers').flatMap(l => l.newKeys);
+    const offset = Math.floor(Math.random() * lesson.newKeys.length);
+    while (length() < targetChars) {
+      parts.push(`${numberWith(lesson.newKeys[(parts.length + offset) % lesson.newKeys.length], digits)} ${pick(PLURALS)}`);
     }
     return parts.join(' ');
   }

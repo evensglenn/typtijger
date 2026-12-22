@@ -21,6 +21,7 @@ function symbol(lesson: Lesson) {
   if (lesson.kind === 'review') return <Repeat className="w-6 h-6 sm:w-7 sm:h-7" strokeWidth={2.5} />;
   if (lesson.kind === 'capitals') return 'Aa';
   if (lesson.kind === 'sentences') return 'Abc.';
+  if (lesson.kind === 'numbers') return `${lesson.newKeys[0]}-${lesson.newKeys[4]}`;
   return lesson.newKeys.join(' ');
 }
 
