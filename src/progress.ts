@@ -1,5 +1,5 @@
-import { LESSONS, nextLessonId, previousLessonId } from './lessons';
-import type { LessonProgress, Progress, RoundResult, RoundStats } from './types';
+import { FOCUS_LESSON, LESSONS, lettersUpTo, nextLessonId, previousLessonId } from './lessons';
+import type { KeyCount, LessonProgress, Progress, RoundResult, RoundStats } from './types';
 
 export const MAX_RECENT_ROUNDS = 20;
 
@@ -65,13 +65,54 @@ export function recommendedLesson(progress: Progress): number {
   return (todo ?? open[open.length - 1]).id;
 }
 
-/** Toetsen die dit kind het vaakst mist (voor de herhalingen) */
+/** Elke oudere ronde telt minder mee, zodat een toets die nu vlot gaat snel uit de lijst verdwijnt */
+const OLDER_ROUND_WEIGHT = 0.85;
+/** Vanaf dit aandeel fouten noemen we een toets moeilijk */
+const WEAK_RATE = 0.08;
+
+/** Letters die het kind nu moeilijk vindt, de lastigste eerst: volgens het foutpercentage in de recente rondes */
 export function weakKeys(progress: Progress, count = 4): string[] {
-  return Object.entries(progress.missedKeys)
-    .filter(([, misses]) => misses >= 2)
-    .sort((a, b) => b[1] - a[1])
+  const isLetter = (char: string) => /^[a-z]$/.test(char);
+
+  if (!progress.recentRounds.some(round => round.keys)) {
+    // Voortgang van vóór v1.2.1: enkel het totaal aantal fouten is gekend
+    return Object.entries(progress.missedKeys)
+      .map(([key, misses]) => ({ char: charFromKey(key), misses }))
+      .filter(({ char, misses }) => isLetter(char) && misses >= 2)
+      .sort((a, b) => b.misses - a.misses)
+      .slice(0, count)
+      .map(({ char }) => char);
+  }
+
+  const totals: Record<string, { asked: number; missed: number; rawMissed: number }> = {};
+  progress.recentRounds.forEach((round, age) => {
+    const weight = OLDER_ROUND_WEIGHT ** age;
+    for (const [key, { asked, missed }] of Object.entries(round.keys ?? {})) {
+      const total = (totals[key] ??= { asked: 0, missed: 0, rawMissed: 0 });
+      // Vijf keer mis op dezelfde plaats weegt niet zwaarder dan één keer per gevraagde letter
+      const misses = Math.min(missed, asked);
+      total.asked += weight * asked;
+      total.missed += weight * misses;
+      total.rawMissed += misses;
+    }
+  });
+  return Object.entries(totals)
+    .map(([key, total]) => ({
+      char: charFromKey(key),
+      rawMissed: total.rawMissed,
+      // + 2: een toets die nog maar een paar keer gevraagd werd, springt niet meteen bovenaan
+      rate: total.missed / (total.asked + 2),
+    }))
+    .filter(({ char, rawMissed, rate }) => isLetter(char) && rawMissed >= 2 && rate >= WEAK_RATE)
+    .sort((a, b) => b.rate - a.rate)
     .slice(0, count)
-    .map(([key]) => charFromKey(key));
+    .map(({ char }) => char);
+}
+
+/** Alle letters uit de lessen die het kind al minstens één keer oefende */
+export function practicedLetters(progress: Progress): string[] {
+  const practiced = LESSONS.filter(lesson => lessonProgress(progress, lesson.id).rounds > 0);
+  return practiced.length > 0 ? lettersUpTo(practiced[practiced.length - 1].id) : [];
 }
 
 export const totalStars = (progress: Progress) =>
@@ -129,11 +170,19 @@ export function applyRound(progress: Progress, stats: RoundStats, now: number): 
     missedKeys[key] = (missedKeys[key] ?? 0) + count;
   }
 
+  const keys: Record<string, KeyCount> = {};
+  for (const [char, asked] of Object.entries(stats.asked)) {
+    keys[charKey(char)] = { asked, missed: stats.missed[char] ?? 0 };
+  }
+
+  // De oefening op maat hoort niet bij de leerlijn: enkel de toetsen en de recente rondes tellen
+  const isFocus = stats.lessonId === FOCUS_LESSON.id;
+
   const withRound: Progress = {
     ...progress,
-    lessons: { ...progress.lessons, [String(stats.lessonId)]: updatedLesson },
+    lessons: isFocus ? progress.lessons : { ...progress.lessons, [String(stats.lessonId)]: updatedLesson },
     missedKeys,
-    recentRounds: [{ lessonId: stats.lessonId, accuracy, wpm, stars, at: now }, ...progress.recentRounds].slice(0, MAX_RECENT_ROUNDS),
+    recentRounds: [{ lessonId: stats.lessonId, accuracy, wpm, stars, at: now, keys }, ...progress.recentRounds].slice(0, MAX_RECENT_ROUNDS),
   };
   const stageBefore = shownStage(progress);
   const next: Progress = { ...withRound, bestStage: shownStage(withRound) };

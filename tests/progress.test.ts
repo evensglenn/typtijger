@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   accuracyOf, applyRound, charFromKey, charKey, emptyProgress, isPassed, isUnlocked, lessonProgress, normalizeProgress,
-  recommendedLesson, shownStage, starsFor, tigerStage, weakKeys, wpmOf, MAX_RECENT_ROUNDS,
+  practicedLetters, recommendedLesson, shownStage, starsFor, tigerStage, weakKeys, wpmOf, MAX_RECENT_ROUNDS,
 } from '../src/progress';
 import type { LessonProgress, Progress, RoundStats } from '../src/types';
 
 const round = (lessonId: number, chars: number, errors: number, ms = 60000): RoundStats =>
-  ({ lessonId, chars, errors, ms, missed: errors ? { f: errors } : {} });
+  ({ lessonId, chars, errors, ms, asked: { f: chars }, missed: errors ? { f: errors } : {} });
 
 const lesson = (partial: Partial<LessonProgress>): LessonProgress =>
   ({ stars: 0, bestWpm: 0, bestAccuracy: 0, rounds: 0, roundsWithStar: 0, roundsWithTwoStars: 0, ...partial });
@@ -133,6 +133,41 @@ describe('ronde verwerken', () => {
   it('kent de toetsen die het vaakst mislopen', () => {
     const p = { ...emptyProgress(), missedKeys: { [charKey('u')]: 9, [charKey('r')]: 4, [charKey('a')]: 1 } };
     expect(weakKeys(p)).toEqual(['u', 'r']);
+  });
+});
+
+describe('moeilijke toetsen', () => {
+  const typed = (asked: Record<string, number>, missed: Record<string, number>, lessonId = 6): RoundStats =>
+    ({ lessonId, chars: 40, errors: Object.values(missed).reduce((a, b) => a + b, 0), ms: 60000, asked, missed });
+  const play = (rounds: RoundStats[], start = emptyProgress()) => rounds.reduce((p, r, i) => applyRound(p, r, i).progress, start);
+
+  it('kijkt naar het foutpercentage, niet naar het aantal fouten', () => {
+    // De e ging 3 keer mis op 60, de u 3 keer op 6
+    expect(weakKeys(play([typed({ e: 60, u: 6 }, { e: 3, u: 3 })]))).toEqual(['u']);
+  });
+
+  it('vergeet een toets die ondertussen vlot gaat, ook met veel oude fouten', () => {
+    const start = { ...emptyProgress(), missedKeys: { [charKey('u')]: 90 } };
+    const hard = play([typed({ u: 8 }, { u: 5 })], start);
+    expect(weakKeys(hard)).toEqual(['u']);
+    expect(weakKeys(play(Array.from({ length: 8 }, () => typed({ u: 8 }, {})), hard))).toEqual([]);
+  });
+
+  it('één vergissing is nog geen moeilijke toets, en spatie en hoofdletters tellen niet', () => {
+    expect(weakKeys(play([typed({ u: 4, ' ': 5, A: 4 }, { u: 1, ' ': 4, A: 4 })]))).toEqual([]);
+  });
+
+  it('de oefening op maat verandert niets aan de leerlijn of de tijger', () => {
+    const start = withLessons({ '1': { rounds: 1, stars: 3 } });
+    const { progress, result } = applyRound(start, typed({ f: 20 }, {}, 200), 1);
+    expect(progress.lessons).toEqual(start.lessons);
+    expect(progress.recentRounds[0].lessonId).toBe(200);
+    expect([result.unlockedLessonId, result.isBestWpm]).toEqual([null, false]);
+  });
+
+  it('kent enkel de letters uit geoefende lessen', () => {
+    expect(practicedLetters(emptyProgress())).toEqual([]);
+    expect(practicedLetters(withLessons({ '1': { rounds: 1 }, '2': { rounds: 1 } }))).toEqual(['f', 'j', 'd', 'k']);
   });
 });
 

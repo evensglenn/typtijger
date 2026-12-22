@@ -17,6 +17,11 @@ const MESSAGES = [
   'Perfect! Echte tijgervingers! 🐯',
 ];
 
+const PRIMARY_BUTTON = 'inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold';
+const SECONDARY_BUTTON =
+  'inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-stone-800 hover:bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white font-bold';
+const ENTER_HINT = <span className="text-xs opacity-70">(Enter)</span>;
+
 export function Results({
   result,
   showTiger,
@@ -47,15 +52,26 @@ export function Results({
     }
   }, [result, stageUp, sound]);
 
-  // Enter = nog eens, zodat je niet naar de muis hoeft te grijpen
+  // Net een les vrijgespeeld? Dan is die les de logische volgende stap, anders nog een ronde
+  const nextFirst = canContinue && result.unlockedLessonId !== null;
+
+  // Enter = de oranje knop, zodat je niet naar de muis hoeft te grijpen
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Enter') onRetry();
+      if (event.repeat) return;
+      // Staat de focus op een knop, dan drukt Enter die knop zelf al in
+      if (event.key === 'Enter' && !(event.target instanceof HTMLButtonElement)) (nextFirst ? onNext : onRetry)();
       if (event.key === 'Escape') onHome();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onRetry, onHome]);
+  }, [onRetry, onNext, onHome, nextFirst]);
+
+  const nextButton = canContinue && (
+    <button onClick={onNext} className={nextFirst ? PRIMARY_BUTTON : SECONDARY_BUTTON}>
+      Volgende les <ArrowRight className="w-5 h-5" /> {nextFirst && ENTER_HINT}
+    </button>
+  );
 
   return (
     <section className="glass rounded-3xl p-6 sm:p-8 space-y-6 text-center">
@@ -107,14 +123,11 @@ export function Results({
       )}
 
       <div className="flex flex-wrap justify-center gap-3 pt-2">
-        <button onClick={onRetry} className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-bold">
-          <RotateCcw className="w-5 h-5" /> Nog eens <span className="text-xs opacity-70">(Enter)</span>
+        {nextFirst && nextButton}
+        <button onClick={onRetry} className={nextFirst ? SECONDARY_BUTTON : PRIMARY_BUTTON}>
+          <RotateCcw className="w-5 h-5" /> Nog eens {!nextFirst && ENTER_HINT}
         </button>
-        {canContinue && (
-          <button onClick={onNext} className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-stone-800 hover:bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white font-bold">
-            Volgende les <ArrowRight className="w-5 h-5" />
-          </button>
-        )}
+        {!nextFirst && nextButton}
         <button onClick={onHome} className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 font-bold">
           <List className="w-5 h-5" /> Alle lessen
         </button>

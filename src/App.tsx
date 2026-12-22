@@ -10,8 +10,8 @@ import { PlayerAvatar, StripedCircle } from './components/StripedCircle';
 import { Home, type HomePlayer } from './screens/Home';
 import { Practice } from './screens/Practice';
 import { Results } from './screens/Results';
-import { generateText, nextLessonId, ROUND_LENGTHS } from './lessons';
-import { applyRound, emptyProgress, isUnlocked, lessonProgress, weakKeys } from './progress';
+import { FOCUS_LESSON, generateFocusText, generateText, nextLessonId, ROUND_LENGTHS } from './lessons';
+import { applyRound, emptyProgress, isUnlocked, lessonProgress, practicedLetters, weakKeys } from './progress';
 import type { Progress, RoundResult, RoundStats } from './types';
 
 const APP_VERSION = __APP_VERSION__;
@@ -333,8 +333,8 @@ function GuestPlayer(callbacks: PlayerCallbacks) {
 
 type Screen =
   | { name: 'home' }
-  | { name: 'practice'; lessonId: number; text: string; firstRound: boolean; round: number }
-  | { name: 'results'; result: RoundResult; canContinue: boolean };
+  | { name: 'practice'; lessonId: number; text: string; firstRound: boolean; round: number; focusKeys: string[] }
+  | { name: 'results'; result: RoundResult; canContinue: boolean; focusKeys: string[] };
 
 function PlayerScreens({
   player,
@@ -365,17 +365,35 @@ function PlayerScreens({
       text: generateText(lessonId, ROUND_LENGTHS[progress.settings.roundLength].chars, weakKeys(progress)),
       firstRound: lessonProgress(progress, lessonId).rounds === 0,
       round: Date.now(),
+      focusKeys: [],
     });
   };
+
+  /** Extra ronde met de moeilijke toetsen. Zijn er geen meer, dan nog eens met die van daarnet. */
+  const startFocus = (previousKeys: string[] = []) => {
+    const known = practicedLetters(progress);
+    const weak = weakKeys(progress).filter(key => known.includes(key));
+    const focusKeys = weak.length > 0 ? weak : previousKeys;
+    if (focusKeys.length === 0) return;
+    setScreen({
+      name: 'practice',
+      lessonId: FOCUS_LESSON.id,
+      text: generateFocusText(ROUND_LENGTHS[progress.settings.roundLength].chars, focusKeys, known),
+      firstRound: false,
+      round: Date.now(),
+      focusKeys,
+    });
+  };
+  const focusKeys = screen.name === 'practice' ? screen.focusKeys : [];
 
   const finish = useCallback(
     (stats: RoundStats) => {
       const { progress: next, result } = applyRound(progress, stats, Date.now());
       save(next);
       const following = nextLessonId(stats.lessonId);
-      setScreen({ name: 'results', result, canContinue: following !== null && (isGuest || isUnlocked(next, following)) });
+      setScreen({ name: 'results', result, canContinue: following !== null && (isGuest || isUnlocked(next, following)), focusKeys });
     },
-    [progress, save, isGuest],
+    [progress, save, isGuest, focusKeys],
   );
 
   const quit = useCallback(() => setScreen({ name: 'home' }), []);
@@ -402,7 +420,7 @@ function PlayerScreens({
         showTiger={!isGuest}
         sound={progress.settings.sound}
         canContinue={screen.canContinue}
-        onRetry={() => startLesson(lessonId)}
+        onRetry={() => (lessonId === FOCUS_LESSON.id ? startFocus(screen.focusKeys) : startLesson(lessonId))}
         onNext={() => {
           const following = nextLessonId(lessonId);
           if (following !== null) startLesson(following);
@@ -418,6 +436,7 @@ function PlayerScreens({
       progress={progress}
       pending={pending}
       onStart={startLesson}
+      onStartFocus={() => startFocus()}
       onSettings={settings => save({ ...progress, settings })}
       onSwitch={onSwitch}
       onRemove={onRemove}

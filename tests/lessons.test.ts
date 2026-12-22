@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateText, LESSONS, lessonLabel, lettersUpTo, nextLessonId, previousLessonId, ROUND_LENGTHS } from '../src/lessons';
+import { FOCUS_LESSON, generateFocusText, generateText, getLesson, LESSONS, lessonLabel, lettersUpTo, nextLessonId, previousLessonId, ROUND_LENGTHS } from '../src/lessons';
 import { strokeFor } from '../src/keyboard';
 
 describe('lessen', () => {
@@ -96,5 +96,24 @@ describe('herhalingen', () => {
     const text = generateText(105, 150, ['m']);
     expect(text).toMatch(/[A-Z]/);
     expect(text).toMatch(/\./);
+  });
+});
+
+describe('oefening op maat', () => {
+  it('bevat elke moeilijke toets, en enkel gekende letters', () => {
+    for (const [lessonId, focus] of [[1, ['j']], [6, ['u', 'a']], [13, ['q', 'x', 'y', 'w']]] as [number, string[]][]) {
+      const known = lettersUpTo(lessonId);
+      for (let i = 0; i < 50; i++) {
+        const text = generateFocusText(40, focus, known);
+        expect(text.length).toBeGreaterThanOrEqual(40);
+        for (const key of focus) expect(text).toContain(key);
+        expect([...text].every(char => char === ' ' || known.includes(char))).toBe(true);
+      }
+    }
+  });
+
+  it('staat los van de leerlijn', () => {
+    expect(nextLessonId(FOCUS_LESSON.id)).toBeNull();
+    expect(getLesson(FOCUS_LESSON.id)).toBe(FOCUS_LESSON);
   });
 });
