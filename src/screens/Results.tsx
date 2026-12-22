@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { motion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { ArrowRight, List, RotateCcw, Trophy, Unlock } from 'lucide-react';
+import { DayGoal } from '../components/DayGoal';
 import { Stars } from '../components/Stars';
 import { Tiger } from '../components/Tiger';
 import { keyName } from '../keyboard';
@@ -25,6 +26,7 @@ const ENTER_HINT = <span className="text-xs opacity-70">(Enter)</span>;
 export function Results({
   result,
   showTiger,
+  outfit,
   sound,
   canContinue,
   roundsToGo,
@@ -33,7 +35,9 @@ export function Results({
   onHome,
 }: {
   result: RoundResult;
+  /** Niet bij gasten: daar wordt niets bewaard */
   showTiger: boolean;
+  outfit: string;
   sound: boolean;
   /** Is er een volgende les, en is die open? */
   canContinue: boolean;
@@ -45,14 +49,15 @@ export function Results({
 }) {
   const lesson = getLesson(result.stats.lessonId);
   const stageUp = showTiger && result.stageAfter > result.stageBefore;
+  const sticker = showTiger ? result.goal.sticker : null;
   const missed = Object.entries(result.stats.missed).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   useEffect(() => {
-    if (result.stars === 3 || stageUp) {
+    if (result.stars === 3 || stageUp || sticker) {
       confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 }, colors: ['#f97316', '#fbbf24', '#ffffff', '#431407'] });
       if (sound) sounds.party();
     }
-  }, [result, stageUp, sound]);
+  }, [result, stageUp, sticker, sound]);
 
   // Net een les vrijgespeeld? Dan is die les de logische volgende stap, anders nog een ronde
   const nextFirst = canContinue && result.unlockedLessonId !== null;
@@ -109,9 +114,22 @@ export function Results({
         </p>
       )}
 
+      {sticker ? (
+        <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="flex items-center justify-center gap-4 rounded-2xl bg-emerald-900/5 dark:bg-white/5 p-4 text-left">
+          <span className="text-5xl" role="img" aria-label={sticker.name}>{sticker.emoji}</span>
+          <div>
+            <p className="font-display text-lg font-bold">Dagdoel gehaald! Een nieuwe sticker.</p>
+            {result.goal.outfit && <p className="text-stone-600 dark:text-stone-300">Nieuw voor je tijger: {result.goal.outfit.name.toLowerCase()}. Kijk bij Ik.</p>}
+          </div>
+          {result.goal.outfit && <Tiger stage={result.stageAfter} outfit={result.goal.outfit.id} className="w-20 h-20 shrink-0" />}
+        </motion.div>
+      ) : (
+        showTiger && <DayGoal rounds={result.goal.roundsToday} className="justify-center w-full" />
+      )}
+
       {stageUp && (
         <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="rounded-2xl bg-orange-50 dark:bg-orange-950/30 p-4">
-          <Tiger stage={result.stageAfter} className="w-28 h-28 mx-auto" />
+          <Tiger stage={result.stageAfter} outfit={outfit} className="w-28 h-28 mx-auto" />
           <p className="font-display text-lg font-bold">Je tijger is gegroeid!</p>
           <p className="text-stone-600 dark:text-stone-300">Hij is nu een {TIGER_STAGES[result.stageAfter].name.toLowerCase()}.</p>
         </motion.div>

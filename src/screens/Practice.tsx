@@ -25,6 +25,7 @@ export function Practice({
   firstRound,
   sound,
   stage,
+  outfit,
   onFinish,
   onQuit,
 }: {
@@ -35,6 +36,7 @@ export function Practice({
   sound: boolean;
   /** Fase van de tijger die meeloopt */
   stage: number;
+  outfit: string;
   onFinish: (stats: RoundStats) => void;
   onQuit: () => void;
 }) {
@@ -154,7 +156,7 @@ export function Practice({
             </div>
             <motion.div className="absolute bottom-0 -ml-5" initial={false} animate={{ left: `${progressPercent}%` }} transition={{ duration: 0.2 }}>
               <motion.div key={cheers} animate={cheers > 0 ? { y: [0, -10, 0] } : undefined} transition={{ duration: 0.35 }}>
-                <Tiger stage={stage} className="w-10 h-10" />
+                <Tiger stage={stage} outfit={outfit} className="w-10 h-10" />
               </motion.div>
             </motion.div>
           </div>

@@ -2,6 +2,7 @@
 // Elke fase heeft een eigen kenmerk: wangetjes, tong, hoofdband, bliksem, wenkbrauwen, bril, kroon, goud.
 
 import { useId } from 'react';
+import { GLASSES, HATS, Outfit } from './Outfit';
 
 const SCALE = [0.66, 0.7, 0.74, 0.78, 0.84, 0.88, 0.92, 0.95, 1, 1];
 const EYE_RADIUS = [13, 13, 12, 12, 10, 10, 9, 9, 9, 9];
@@ -11,7 +12,7 @@ const CHEEK_STRIPES = [1, 1, 2, 2, 2, 3, 3, 3, 3, 3];
 const sparkle = (x: number, y: number, r: number) =>
   `M${x} ${y - r} L${x + r * 0.25} ${y - r * 0.25} L${x + r} ${y} L${x + r * 0.25} ${y + r * 0.25} L${x} ${y + r} L${x - r * 0.25} ${y + r * 0.25} L${x - r} ${y} L${x - r * 0.25} ${y - r * 0.25} Z`;
 
-export function Tiger({ stage, className }: { stage: number; className?: string }) {
+export function Tiger({ stage, outfit = '', className }: { stage: number; outfit?: string; className?: string }) {
   const s = Math.max(0, Math.min(9, stage));
   const golden = s === 9;
   const furId = `tiger-fur-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -117,7 +118,7 @@ export function Tiger({ stage, className }: { stage: number; className?: string 
         )}
 
         {/* Bril van de wijze tijger */}
-        {s === 7 && (
+        {s === 7 && !GLASSES.includes(outfit) && (
           <g fill="none" stroke="#1c1917" strokeWidth={4}>
             <circle cx={72} cy={102} r={17} />
             <circle cx={128} cy={102} r={17} />
@@ -137,12 +138,14 @@ export function Tiger({ stage, className }: { stage: number; className?: string 
         {s === 2 && <path d="M90 146 C90 172 110 172 110 146 Z" fill="#fb7185" stroke="#e11d48" strokeWidth={2} />}
 
         {/* Kroon voor de koning en de gouden legende */}
-        {s >= 8 && (
+        {s >= 8 && !HATS.includes(outfit) && (
           <g transform="translate(100 30)">
             <path d="M-34 14 L-34 -12 L-17 2 L0 -20 L17 2 L34 -12 L34 14 Z" fill="#fbbf24" stroke="#b45309" strokeWidth={3} strokeLinejoin="round" />
             <circle cx={0} cy={4} r={5} fill={golden ? '#3b82f6' : '#ef4444'} />
           </g>
         )}
+
+        <Outfit id={outfit} />
       </g>
     </svg>
   );

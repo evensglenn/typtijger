@@ -425,6 +425,7 @@ function PlayerScreens({
         wpm={typicalWpm(progress)}
         best={gameBest(progress)}
         stage={shownStage(progress)}
+        outfit={progress.outfit}
         sound={progress.settings.sound}
         onScore={caught => save(applyGame(progress, caught))}
         onQuit={quit}
@@ -441,6 +442,7 @@ function PlayerScreens({
         firstRound={screen.firstRound}
         sound={progress.settings.sound}
         stage={shownStage(progress)}
+        outfit={progress.outfit}
         onFinish={finish}
         onQuit={quit}
       />
@@ -453,6 +455,7 @@ function PlayerScreens({
       <Results
         result={screen.result}
         showTiger={!isGuest}
+        outfit={progress.outfit}
         sound={progress.settings.sound}
         canContinue={screen.canContinue}
         roundsToGo={isGuest || lessonIndex(lessonId) < 0 ? 0 : roundsToPass(progress, lessonId)}
@@ -482,6 +485,7 @@ function PlayerScreens({
       onStartStory={startStory}
       onStartGame={() => setScreen({ name: 'game' })}
       onSettings={settings => save({ ...progress, settings })}
+      onOutfit={outfit => save({ ...progress, outfit })}
       onSwitch={onSwitch}
       onRemove={onRemove}
       onReset={onReset}

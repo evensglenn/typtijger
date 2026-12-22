@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { ArrowLeftRight, BookOpen, CloudOff, CloudRain, Gamepad2, Lock, Map as MapIcon, Play, RotateCcw, Target, Trash2, UserRound, Volume2, VolumeX } from 'lucide-react';
+import { DayGoal } from '../components/DayGoal';
 import { Growth } from '../components/Growth';
 import { LessonPath } from '../components/LessonPath';
 import { ParentGate } from '../components/ParentGate';
+import { OutfitCard, StickerCard, WeekCard } from '../components/Rewards';
 import { PlayerAvatar, StripedCircle } from '../components/StripedCircle';
 import { Tiger } from '../components/Tiger';
 import { LESSONS, lessonLabel, nextLessonId, ROUND_LENGTHS, STORIES_OPEN_WITH_LESSON } from '../lessons';
+import { roundsOn } from '../motivation';
 import {
   gameBest, isUnlocked, lessonProgress, practicedLetters, recommendedLesson, roundsToPass, shownStage, TIGER_STAGES, totalStars, weakKeys,
 } from '../progress';
@@ -40,6 +43,7 @@ export function Home({
   onStartStory,
   onStartGame,
   onSettings,
+  onOutfit,
   onSwitch,
   onRemove,
   onReset,
@@ -55,6 +59,7 @@ export function Home({
   onStartStory: (storyId: number) => void;
   onStartGame: () => void;
   onSettings: (settings: Progress['settings']) => void;
+  onOutfit: (outfit: string) => void;
   onSwitch: () => void;
   onRemove?: () => void;
   onReset?: () => void;
@@ -109,7 +114,7 @@ export function Home({
 
       {tab === 'leren' && <LearnTab isGuest={isGuest} progress={progress} onStart={onStart} onStartFocus={onStartFocus} />}
       {tab === 'spelen' && <PlayTab isGuest={isGuest} progress={progress} onStartGame={onStartGame} onStartStory={onStartStory} />}
-      {tab === 'ik' && <MeTab isGuest={isGuest} progress={progress} onSettings={onSettings} onRemove={onRemove} onReset={onReset} />}
+      {tab === 'ik' && <MeTab isGuest={isGuest} progress={progress} onSettings={onSettings} onOutfit={onOutfit} onRemove={onRemove} onReset={onReset} />}
     </div>
   );
 }
@@ -139,6 +144,7 @@ function LearnTab({ isGuest, progress, onStart, onStartFocus }: {
                 ? 'Je hebt het hele pad afgelegd! Oefen gerust verder.'
                 : `Nog ${toGo} goede ${toGo === 1 ? 'ronde' : 'rondes'}${following !== null ? ` tot ${lessonLabel(following).toLowerCase()}` : ' en je bent er'}`}
           </p>
+          {!isGuest && <DayGoal rounds={roundsOn(progress, new Date())} className="mt-2" />}
         </div>
         <motion.button
           whileTap={{ scale: 0.95 }}
@@ -230,10 +236,11 @@ function Closed({ children }: { children: ReactNode }) {
   );
 }
 
-function MeTab({ isGuest, progress, onSettings, onRemove, onReset }: {
+function MeTab({ isGuest, progress, onSettings, onOutfit, onRemove, onReset }: {
   isGuest: boolean;
   progress: Progress;
   onSettings: (settings: Progress['settings']) => void;
+  onOutfit: (outfit: string) => void;
   onRemove?: () => void;
   onReset?: () => void;
 }) {
@@ -247,7 +254,7 @@ function MeTab({ isGuest, progress, onSettings, onRemove, onReset }: {
     <>
       {!isGuest && (
         <section className={`${CARD} p-6 flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left`}>
-          <Tiger stage={stage} className="w-36 h-36 shrink-0" />
+          <Tiger stage={stage} outfit={progress.outfit} className="w-36 h-36 shrink-0" />
           <div className="flex-1 w-full space-y-2">
             <h2 className="font-display text-2xl font-bold">{TIGER_STAGES[stage].name}</h2>
             {nextStage && (
@@ -262,6 +269,14 @@ function MeTab({ isGuest, progress, onSettings, onRemove, onReset }: {
             )}
           </div>
         </section>
+      )}
+
+      {!isGuest && (
+        <>
+          <WeekCard progress={progress} />
+          <StickerCard progress={progress} />
+          <OutfitCard progress={progress} stage={stage} onOutfit={onOutfit} />
+        </>
       )}
 
       <Growth rounds={progress.recentRounds} />

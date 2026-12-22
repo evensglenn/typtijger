@@ -15,12 +15,16 @@ service cloud.firestore {
     }
 
     function isValidProgress(data) {
-      return data.keys().hasOnly(['lessons', 'settings', 'missedKeys', 'recentRounds', 'bestStage', 'bijgewerkt'])
+      return data.keys().hasOnly(['lessons', 'settings', 'missedKeys', 'recentRounds', 'bestStage', 'days', 'goalDays', 'outfit', 'bijgewerkt'])
         && data.lessons is map && data.lessons.size() <= 30
         && data.settings is map && data.settings.keys().hasOnly(['roundLength', 'sound'])
         && data.missedKeys is map && data.missedKeys.size() <= 100
         && data.recentRounds is list && data.recentRounds.size() <= 20
         && (!('bestStage' in data) || (data.bestStage is int && data.bestStage >= 0 && data.bestStage <= 9))
+        // Dagdoel en accessoires (vanaf v1.2.7), niet verplicht zodat oudere versies blijven werken
+        && (!('days' in data) || (data.days is map && data.days.size() <= 14))
+        && (!('goalDays' in data) || (data.goalDays is int && data.goalDays >= 0 && data.goalDays <= 10000))
+        && (!('outfit' in data) || (data.outfit is string && data.outfit.size() <= 20))
         && data.bijgewerkt == request.time;
     }
   }

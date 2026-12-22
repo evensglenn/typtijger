@@ -89,7 +89,7 @@ export function LessonPath({
                   </span>
                 )}
               </motion.button>
-              {isCurrent && stage !== null && <Tiger stage={stage} className="absolute -top-6 -left-4 w-10 h-10 sm:w-12 sm:h-12 pointer-events-none" />}
+              {isCurrent && stage !== null && <Tiger stage={stage} outfit={progress.outfit} className="absolute -top-6 -left-4 w-10 h-10 sm:w-12 sm:h-12 pointer-events-none" />}
               {rounds > 0 && (
                 <span className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-1.5 py-0.5 rounded-full bg-white/90 dark:bg-stone-900/90 flex" aria-hidden="true">
                   <Stars count={stars} className="w-3.5 h-3.5" />
