@@ -7,11 +7,12 @@ import { addProfile, firstNameFrom, loadProfiles, newAppName, removeProfile, sav
 import { closeSession, currentUser, deleteProgress, openSession, saveProgress, signInChild, subscribeProgress } from './firebase';
 import { isFirebaseConfigured, USE_EMULATORS } from './firebase-config';
 import { PlayerAvatar, StripedCircle } from './components/StripedCircle';
+import { Game } from './screens/Game';
 import { Home, type HomePlayer } from './screens/Home';
 import { Practice } from './screens/Practice';
 import { Results } from './screens/Results';
 import { FOCUS_LESSON, generateFocusText, generateText, nextLessonId, ROUND_LENGTHS } from './lessons';
-import { applyRound, emptyProgress, isUnlocked, lessonProgress, practicedLetters, weakKeys } from './progress';
+import { applyGame, applyRound, emptyProgress, gameBest, isUnlocked, lessonProgress, practicedLetters, shownStage, typicalWpm, weakKeys } from './progress';
 import { getStory } from './stories';
 import type { Progress, RoundResult, RoundStats } from './types';
 
@@ -334,6 +335,7 @@ function GuestPlayer(callbacks: PlayerCallbacks) {
 
 type Screen =
   | { name: 'home' }
+  | { name: 'game' }
   | { name: 'practice'; lessonId: number; text: string; firstRound: boolean; round: number; focusKeys: string[] }
   | { name: 'results'; result: RoundResult; canContinue: boolean; focusKeys: string[] };
 
@@ -357,7 +359,7 @@ function PlayerScreens({
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
   const isGuest = player.kind === 'guest';
 
-  useEffect(() => onPracticing(screen.name === 'practice'), [screen.name, onPracticing]);
+  useEffect(() => onPracticing(screen.name === 'practice' || screen.name === 'game'), [screen.name, onPracticing]);
 
   const startLesson = (lessonId: number) => {
     setScreen({
@@ -406,6 +408,23 @@ function PlayerScreens({
 
   const quit = useCallback(() => setScreen({ name: 'home' }), []);
 
+  if (screen.name === 'game') {
+    const practiced = practicedLetters(progress);
+    return (
+      <Game
+        // Een gast die nog niets oefende, speelt met alle letters
+        known={practiced.length > 0 ? practiced : [...'abcdefghijklmnopqrstuvwxyz']}
+        weak={weakKeys(progress)}
+        wpm={typicalWpm(progress)}
+        best={gameBest(progress)}
+        stage={shownStage(progress)}
+        sound={progress.settings.sound}
+        onScore={caught => save(applyGame(progress, caught))}
+        onQuit={quit}
+      />
+    );
+  }
+
   if (screen.name === 'practice') {
     return (
       <Practice
@@ -450,6 +469,7 @@ function PlayerScreens({
       onStart={startLesson}
       onStartFocus={() => startFocus()}
       onStartStory={startStory}
+      onStartGame={() => setScreen({ name: 'game' })}
       onSettings={settings => save({ ...progress, settings })}
       onSwitch={onSwitch}
       onRemove={onRemove}

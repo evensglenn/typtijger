@@ -9,6 +9,8 @@ export interface LessonProgress {
   roundsWithStar: number;
   /** Rondes met minstens twee sterren (na 2 gaat de volgende les open) */
   roundsWithTwoStars: number;
+  /** Enkel bij Woordenregen: meeste woorden in één spel */
+  bestScore?: number;
 }
 
 /** Hoe vaak een toets gevraagd werd en hoeveel keer dat misliep */
