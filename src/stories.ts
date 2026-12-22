@@ -6,6 +6,8 @@ export interface Story {
   id: number;
   title: string;
   text: string;
+  /** Mopje: met ? en !, dus pas na les 17 */
+  joke?: boolean;
 }
 
 export const STORIES: Story[] = [
@@ -59,6 +61,41 @@ export const STORIES: Story[] = [
     title: 'De beste keeper',
     text: 'Onze ploeg zoekt een keeper. Olifant Olga wil het wel proberen. Ze gaat voor het doel staan en vult het helemaal. Die dag scoort er niemand, en Olga krijgt een taart.',
   },
+  {
+    id: 311,
+    title: 'De papegaai van de piraat',
+    text: 'Piraat Pim is de weg kwijt. Zijn papegaai kent de kaart van buiten. Links bij de palmboom, zegt de vogel. Daar ligt geen goud, maar wel een berg noten.',
+  },
+  {
+    id: 312,
+    title: 'Een egel met een ballon',
+    text: 'Egel Ella krijgt een rode ballon. Ze durft hem niet vast te houden. Haar vriend de mol zet een kurk op elke stekel. Nu dansen ze samen door de tuin.',
+  },
+  {
+    id: 313,
+    title: 'De trein naar gisteren',
+    text: 'Op spoor drie staat een vreemde trein. Hij rijdt naar gisteren. Sam stapt in en eet zijn verjaardagstaart nog een keer. Morgen wil hij weer mee.',
+  },
+  {
+    id: 314,
+    title: 'De heks en de soep',
+    text: 'Heks Hilde kookt soep voor het hele dorp. Ze doet er per ongeluk een toverdrank in. Nu kan iedereen een uur lang vliegen, zelfs de koe van de boer.',
+  },
+  {
+    id: 315,
+    title: 'Het kleinste orkest',
+    text: 'In een oude viool wonen vijf krekels. Elke avond spelen ze een lied. De buren denken dat het de radio is. Alleen de kat weet beter, en die zwijgt.',
+  },
 ];
 
-export const getStory = (id: number) => STORIES.find(story => story.id === id);
+/** Mopjes staan apart: er komen vraagtekens en uitroeptekens in voor */
+export const JOKES: Story[] = [
+  { id: 351, joke: true, title: 'De toverhond', text: 'Welke hond kan toveren? Een labracadabrador!' },
+  { id: 352, joke: true, title: 'Nul en acht', text: 'Wat zegt de nul tegen de acht? Wat heb jij een mooie riem aan!' },
+  { id: 353, joke: true, title: 'Hoog springen', text: 'Welk dier kan hoger springen dan een huis? Elk dier, want een huis kan niet springen!' },
+  { id: 354, joke: true, title: 'Geen huiswerk', text: 'Juf, krijg ik straf voor iets wat ik niet gedaan heb? Natuurlijk niet! Oef, ik heb mijn huiswerk niet gedaan.' },
+  { id: 355, joke: true, title: 'Een vlieg in de soep', text: 'Ober, er zit een vlieg in mijn soep! Stil, meneer. Straks wil iedereen er een!' },
+  { id: 356, joke: true, title: 'Twee tomaten', text: 'Twee tomaten steken de straat over. Pas op, een auto! Waar dan? Pats! Kom mee, ketchup.' },
+];
+
+export const getStory = (id: number) => [...STORIES, ...JOKES].find(story => story.id === id);

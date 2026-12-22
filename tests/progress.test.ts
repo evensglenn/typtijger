@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  accuracyOf, applyRound, charFromKey, charKey, emptyProgress, isPassed, isUnlocked, lessonProgress, normalizeProgress,
-  practicedLetters, recommendedLesson, roundsToPass, shownStage, starsFor, tigerStage, weakKeys, wpmOf, MAX_RECENT_ROUNDS,
+  accuracyOf, applyRace, applyRound, charFromKey, charKey, emptyProgress, isPassed, isUnlocked, lessonProgress, normalizeProgress,
+  practicedLetters, raceOpponent, recommendedLesson, roundsToPass, shownStage, starsFor, tigerStage, weakKeys, wpmOf, MAX_RECENT_ROUNDS,
 } from '../src/progress';
 import type { LessonProgress, Progress, RoundStats } from '../src/types';
 
@@ -199,5 +199,23 @@ describe('oude of onvolledige gegevens', () => {
   it('vult ontbrekende velden aan', () => {
     expect(normalizeProgress(undefined)).toEqual(emptyProgress());
     expect(normalizeProgress({ settings: { sound: false } } as never).settings).toEqual({ roundLength: 'kort', sound: false });
+  });
+});
+
+describe('race', () => {
+  it('loopt eerst tegen je gewone snelheid en daarna tegen je record', () => {
+    const start = emptyProgress();
+    expect(raceOpponent(start)).toBe(5);
+    const first = applyRace(start, round(401, 60, 0, 72000)); // 10 per minuut
+    expect(first.result).toMatchObject({ wpm: 10, won: true, firstRace: true });
+    expect(raceOpponent(first.progress)).toBe(10);
+    const slower = applyRace(first.progress, round(401, 60, 2, 90000));
+    expect(slower.result).toMatchObject({ won: false, firstRace: false });
+    expect(raceOpponent(slower.progress)).toBe(10);
+  });
+
+  it('telt niet mee voor sterren, dagdoel of recente rondes', () => {
+    const { progress } = applyRace(emptyProgress(), round(401, 60, 0));
+    expect([shownStage(progress), progress.days, progress.recentRounds]).toEqual([0, {}, []]);
   });
 });

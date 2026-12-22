@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeftRight, BookOpen, CloudOff, CloudRain, Gamepad2, Lock, Map as MapIcon, Play, RotateCcw, Target, Trash2, UserRound, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, CloudOff, CloudRain, Flag, Gamepad2, Laugh, Lock, Map as MapIcon, Play, RotateCcw, Target, Trash2, UserRound, Volume2, VolumeX } from 'lucide-react';
 import { DayGoal } from '../components/DayGoal';
 import { Growth } from '../components/Growth';
 import { LessonPath } from '../components/LessonPath';
@@ -8,12 +8,12 @@ import { ParentGate } from '../components/ParentGate';
 import { OutfitCard, StickerCard, WeekCard } from '../components/Rewards';
 import { PlayerAvatar, StripedCircle } from '../components/StripedCircle';
 import { Tiger } from '../components/Tiger';
-import { LESSONS, lessonLabel, nextLessonId, ROUND_LENGTHS, STORIES_OPEN_WITH_LESSON } from '../lessons';
+import { JOKES_OPEN_WITH_LESSON, LESSONS, lessonLabel, nextLessonId, ROUND_LENGTHS, STORIES_OPEN_WITH_LESSON } from '../lessons';
 import { roundsOn } from '../motivation';
 import {
-  gameBest, isUnlocked, lessonProgress, practicedLetters, recommendedLesson, roundsToPass, shownStage, TIGER_STAGES, totalStars, weakKeys,
+  gameBest, isUnlocked, lessonProgress, practicedLetters, raceBest, recommendedLesson, roundsToPass, shownStage, TIGER_STAGES, totalStars, weakKeys,
 } from '../progress';
-import { STORIES } from '../stories';
+import { JOKES, STORIES, type Story } from '../stories';
 import type { Progress, RoundLength } from '../types';
 
 export interface HomePlayer {
@@ -42,6 +42,7 @@ export function Home({
   onStartFocus,
   onStartStory,
   onStartGame,
+  onStartRace,
   onSettings,
   onOutfit,
   onSwitch,
@@ -58,6 +59,8 @@ export function Home({
   onStartFocus: () => void;
   onStartStory: (storyId: number) => void;
   onStartGame: () => void;
+  /** null: nog te weinig letters voor een race */
+  onStartRace: (() => void) | null;
   onSettings: (settings: Progress['settings']) => void;
   onOutfit: (outfit: string) => void;
   onSwitch: () => void;
@@ -113,7 +116,7 @@ export function Home({
       )}
 
       {tab === 'leren' && <LearnTab isGuest={isGuest} progress={progress} onStart={onStart} onStartFocus={onStartFocus} />}
-      {tab === 'spelen' && <PlayTab isGuest={isGuest} progress={progress} onStartGame={onStartGame} onStartStory={onStartStory} />}
+      {tab === 'spelen' && <PlayTab isGuest={isGuest} progress={progress} onStartGame={onStartGame} onStartRace={onStartRace} onStartStory={onStartStory} />}
       {tab === 'ik' && <MeTab isGuest={isGuest} progress={progress} onSettings={onSettings} onOutfit={onOutfit} onRemove={onRemove} onReset={onReset} />}
     </div>
   );
@@ -180,13 +183,16 @@ function LearnTab({ isGuest, progress, onStart, onStartFocus }: {
   );
 }
 
-function PlayTab({ isGuest, progress, onStartGame, onStartStory }: {
+function PlayTab({ isGuest, progress, onStartGame, onStartRace, onStartStory }: {
   isGuest: boolean;
   progress: Progress;
   onStartGame: () => void;
+  onStartRace: (() => void) | null;
   onStartStory: (storyId: number) => void;
 }) {
   const best = gameBest(progress);
+  const fastest = raceBest(progress);
+  const jokesOpen = isGuest || isUnlocked(progress, JOKES_OPEN_WITH_LESSON);
   const storiesOpen = isGuest || isUnlocked(progress, STORIES_OPEN_WITH_LESSON);
 
   return (
@@ -205,26 +211,54 @@ function PlayTab({ isGuest, progress, onStartGame, onStartStory }: {
         <Closed>Woordenregen gaat open na je eerste ronde</Closed>
       )}
 
+      {onStartRace ? (
+        <motion.button whileTap={{ scale: 0.98 }} onClick={onStartRace} className="w-full flex items-center gap-5 text-left rounded-3xl p-6 bg-amber-200 hover:bg-amber-300 dark:bg-amber-950 dark:hover:bg-amber-900 shadow-sm transition-colors">
+          <Flag className="w-14 h-14 shrink-0 text-amber-800 dark:text-amber-300" />
+          <span className="flex-1">
+            <span className="block font-display text-2xl font-bold">Race</span>
+            <span className="block text-stone-700 dark:text-stone-300">Win van je eigen record</span>
+          </span>
+          {fastest > 0 && <span className="font-display font-bold">record {Math.round(fastest)}</span>}
+        </motion.button>
+      ) : (
+        <Closed>De race gaat open als je wat meer letters kent</Closed>
+      )}
+
       <section>
         <h2 className="font-display text-xl font-bold mb-3">Verhaaltjes</h2>
         {storiesOpen ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {STORIES.map(story => (
-              <motion.button
-                key={story.id}
-                whileTap={{ scale: 0.96 }}
-                onClick={() => onStartStory(story.id)}
-                className={`${CARD} flex items-center gap-3 text-left p-4 hover:bg-white dark:hover:bg-stone-800 font-display font-bold leading-tight`}
-              >
-                <BookOpen className="w-5 h-5 shrink-0 text-emerald-700 dark:text-emerald-400" /> {story.title}
-              </motion.button>
-            ))}
-          </div>
+          <StoryGrid stories={STORIES} icon={BookOpen} onStart={onStartStory} />
         ) : (
           <Closed>De verhaaltjes gaan open bij {lessonLabel(STORIES_OPEN_WITH_LESSON).toLowerCase()}</Closed>
         )}
       </section>
+
+      <section>
+        <h2 className="font-display text-xl font-bold mb-3">Mopjes</h2>
+        {jokesOpen ? (
+          <StoryGrid stories={JOKES} icon={Laugh} onStart={onStartStory} />
+        ) : (
+          <Closed>De mopjes gaan open bij {lessonLabel(JOKES_OPEN_WITH_LESSON).toLowerCase()}</Closed>
+        )}
+      </section>
     </>
+  );
+}
+
+function StoryGrid({ stories, icon: Icon, onStart }: { stories: Story[]; icon: typeof BookOpen; onStart: (storyId: number) => void }) {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      {stories.map(story => (
+        <motion.button
+          key={story.id}
+          whileTap={{ scale: 0.96 }}
+          onClick={() => onStart(story.id)}
+          className={`${CARD} flex items-center gap-3 text-left p-4 hover:bg-white dark:hover:bg-stone-800 font-display font-bold leading-tight`}
+        >
+          <Icon className="w-5 h-5 shrink-0 text-emerald-700 dark:text-emerald-400" /> {story.title}
+        </motion.button>
+      ))}
+    </div>
   );
 }
 

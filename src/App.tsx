@@ -11,11 +11,12 @@ import { PlayerAvatar, StripedCircle } from './components/StripedCircle';
 import { Game } from './screens/Game';
 import { Home, type HomePlayer, type HomeTab } from './screens/Home';
 import { Practice } from './screens/Practice';
+import { RaceResults } from './screens/RaceResults';
 import { Results } from './screens/Results';
-import { FOCUS_LESSON, generateFocusText, generateText, lessonIndex, nextLessonId, ROUND_LENGTHS } from './lessons';
-import { applyGame, applyRound, emptyProgress, gameBest, isUnlocked, lessonProgress, practicedLetters, roundsToPass, shownStage, typicalWpm, weakKeys } from './progress';
+import { FOCUS_LESSON, generateFocusText, generateText, lessonIndex, nextLessonId, RACE_LESSON, raceText, ROUND_LENGTHS } from './lessons';
+import { applyGame, applyRace, applyRound, emptyProgress, gameBest, isUnlocked, lessonProgress, practicedLetters, raceBest, raceOpponent, roundsToPass, shownStage, typicalWpm, weakKeys } from './progress';
 import { getStory } from './stories';
-import type { Progress, RoundResult, RoundStats } from './types';
+import type { Progress, RaceResult, RoundResult, RoundStats } from './types';
 
 const APP_VERSION = __APP_VERSION__;
 const LOGO_URL = `${import.meta.env.BASE_URL}favicon.svg`;
@@ -342,6 +343,7 @@ type Screen =
   | { name: 'home' }
   | { name: 'game' }
   | { name: 'practice'; lessonId: number; text: string; firstRound: boolean; round: number; focusKeys: string[] }
+  | { name: 'raceResults'; result: RaceResult }
   | { name: 'results'; result: RoundResult; canContinue: boolean; focusKeys: string[] };
 
 function PlayerScreens({
@@ -401,10 +403,25 @@ function PlayerScreens({
     if (!story) return;
     setScreen({ name: 'practice', lessonId: story.id, text: story.text, firstRound: false, round: Date.now(), focusKeys: [] });
   };
+
+  // Een gast die nog niets oefende, speelt met alle letters
+  const practiced = practicedLetters(progress);
+  const gameLetters = practiced.length > 0 || !isGuest ? practiced : [...'abcdefghijklmnopqrstuvwxyz'];
+
+  const startRace = () => {
+    const text = raceText(gameLetters);
+    if (text) setScreen({ name: 'practice', lessonId: RACE_LESSON.id, text, firstRound: false, round: Date.now(), focusKeys: [] });
+  };
   const focusKeys = screen.name === 'practice' ? screen.focusKeys : [];
 
   const finish = useCallback(
     (stats: RoundStats) => {
+      if (stats.lessonId === RACE_LESSON.id) {
+        const { progress: next, result } = applyRace(progress, stats);
+        save(next);
+        setScreen({ name: 'raceResults', result });
+        return;
+      }
       const { progress: next, result } = applyRound(progress, stats, Date.now());
       save(next);
       const following = nextLessonId(stats.lessonId);
@@ -416,11 +433,9 @@ function PlayerScreens({
   const quit = useCallback(() => setScreen({ name: 'home' }), []);
 
   if (screen.name === 'game') {
-    const practiced = practicedLetters(progress);
     return (
       <Game
-        // Een gast die nog niets oefende, speelt met alle letters
-        known={practiced.length > 0 ? practiced : [...'abcdefghijklmnopqrstuvwxyz']}
+        known={gameLetters}
         weak={weakKeys(progress)}
         wpm={typicalWpm(progress)}
         best={gameBest(progress)}
@@ -443,10 +458,15 @@ function PlayerScreens({
         sound={progress.settings.sound}
         stage={shownStage(progress)}
         outfit={progress.outfit}
+        ghostWpm={screen.lessonId === RACE_LESSON.id ? raceOpponent(progress) : undefined}
         onFinish={finish}
         onQuit={quit}
       />
     );
+  }
+
+  if (screen.name === 'raceResults') {
+    return <RaceResults result={screen.result} best={raceBest(progress)} stage={shownStage(progress)} outfit={progress.outfit} sound={progress.settings.sound} onRetry={startRace} onHome={quit} />;
   }
 
   if (screen.name === 'results') {
@@ -483,6 +503,7 @@ function PlayerScreens({
       onStart={startLesson}
       onStartFocus={() => startFocus()}
       onStartStory={startStory}
+      onStartRace={raceText(gameLetters) ? startRace : null}
       onStartGame={() => setScreen({ name: 'game' })}
       onSettings={settings => save({ ...progress, settings })}
       onOutfit={outfit => save({ ...progress, outfit })}

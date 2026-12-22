@@ -80,3 +80,12 @@ export interface RoundResult {
   stageAfter: number;
   goal: GoalResult;
 }
+
+export interface RaceResult {
+  wpm: number;
+  /** Snelheid van de grijze tijger */
+  opponent: number;
+  won: boolean;
+  firstRace: boolean;
+  errors: number;
+}
