@@ -4,12 +4,13 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig } from 'vite';
+import { offlinePlugin } from './scripts/offline-plugin';
 
 const pkg = JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8'));
 
 export default defineConfig({
   base: '/typtijger/',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), offlinePlugin()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
