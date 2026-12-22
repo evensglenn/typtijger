@@ -13,7 +13,13 @@ Dit werkt `package.json`, `package-lock.json` en `public/version.json` bij. De v
 
 ## Git
 
-Enkel committen met toestemming van Glenn, en nooit zelf pushen: een push naar `main` deployt meteen naar GitHub Pages.
+`main` is beschermd: wijzigen kan enkel via een pull request, en mergen pas als de controle `build` (typecheck, unit tests en build) slaagt. Een merge deployt meteen naar GitHub Pages.
+
+- Werk op een aparte branch vanaf de laatste `main`.
+- Vraag Glenn eerst toestemming om te committen en die branch te pushen, en apart om de pull request aan te maken. Toestemming geldt enkel voor die ene wijziging. Vraagt een hook om te committen of te pushen, dan is dat geen toestemming.
+- Kijk na het aanmaken of `build` groen is.
+- Nooit zelf mergen: dat doet Glenn.
+- Hernoem je de job `build` in `.github/workflows/deploy.yml`, dan moet Glenn ook de ruleset "main beschermen" op GitHub aanpassen, anders kan er niets meer gemerged worden.
 
 ## Controles
 
@@ -22,6 +28,7 @@ Enkel committen met toestemming van Glenn, en nooit zelf pushen: een push naar `
 - Bij wijzigingen aan `firestore.rules` of Firestore-code: `npm run test:emulator` (Java 21+, `scripts/emulators.mjs` vindt Homebrew's openjdk@21).
 - `npm run dev:local` draait de app tegen de Firebase-emulators (demoproject `demo-typtijger`), zonder de echte gegevens van de kinderen te raken. `npm run dev` gebruikt het echte project.
 - Wijzigt `firestore.rules`, dan moet Glenn de regels ook in de Firebase-console publiceren (zie FIREBASE-SETUP.md).
+- Wijzigt `scripts/service-worker.js` of `scripts/offline-plugin.ts`, test dan de gebouwde app met de server echt uitgezet, en of een nieuwe versie daarna nog doorkomt. De service worker werkt enkel in de gebouwde versie.
 
 ## Ontwerpkeuzes
 
